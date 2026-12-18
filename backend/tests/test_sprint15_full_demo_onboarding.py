@@ -47,6 +47,9 @@ def test_full_demo_seed_40_plus_resources_all_5_rules_anomaly_and_no_aws_connect
             "insufficient evidence" in f.title.lower()
             for f in session.query(Finding).filter_by(workspace_id="demo").all()
         )
+        count_before = session.query(Finding).filter_by(workspace_id="demo").count()
+        seed_demo_workspace(session, workspace_id="demo", full=True)
+        assert session.query(Finding).filter_by(workspace_id="demo").count() == count_before
 
     client = TestClient(app)
     # Demo workspace CANNOT connect to a real AWS account

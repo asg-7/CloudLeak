@@ -16,6 +16,7 @@ from cloudleak.db.models import (
     BillingImport,
     CloudAccount,
     CostRecord,
+    Finding,
     MetricSample,
     PricingCatalog,
     Resource,
@@ -438,15 +439,16 @@ def _seed_full_extensions(session: Session, ctx: TenantContext, prod_acct: Cloud
             )
         session.flush()
 
-    # Run all 5 rules on prod_acct + anomaly detection on dev_acct
-    run_rules_engine(
-        session,
-        ctx,
-        prod_acct,
-        [IdleEC2Rule(), UnattachedEBSRule(), OldSnapshotRule(), UntaggedResourceRule(), OversizedComputeRule()],
-        now=ts,
-    )
-    detect_and_store_anomalies(session, ctx, dev_acct, accruing_date=(ts - timedelta(days=1)).date(), now=ts)
+    # Run all 5 rules on prod_acct + anomaly detection on dev_acct (idempotently)
+    if session.query(Finding).filter_by(workspace_id=ctx.workspace_id).count() == 0:
+        run_rules_engine(
+            session,
+            ctx,
+            prod_acct,
+            [IdleEC2Rule(), UnattachedEBSRule(), OldSnapshotRule(), UntaggedResourceRule(), OversizedComputeRule()],
+            now=ts,
+        )
+        detect_and_store_anomalies(session, ctx, dev_acct, accruing_date=(ts - timedelta(days=1)).date(), now=ts)
 
     # Pre-seed 2 scenarios (one estimated, one "not available")
     if session.query(Scenario).filter_by(workspace_id=ctx.workspace_id).count() == 0:

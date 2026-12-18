@@ -1,0 +1,199 @@
+{
+  "workspace": {
+    "id": "demo",
+    "tenant_id": "demo",
+    "name": "CloudLeak Demo Workspace",
+    "is_demo": true
+  },
+  "account": {
+    "id": "demo-aws-1",
+    "provider": "aws",
+    "account_id": "123456789012",
+    "display_name": "Acme Sandbox (Demo)",
+    "status": "connected",
+    "is_demo": true
+  },
+  "sync_jobs": [
+    {"collector_name": "ec2", "status": "ok", "api_calls_used": 2, "error_message": null},
+    {"collector_name": "ebs", "status": "ok", "api_calls_used": 3, "error_message": null},
+    {"collector_name": "rds", "status": "ok", "api_calls_used": 2, "error_message": null},
+    {"collector_name": "s3_metadata", "status": "ok", "api_calls_used": 5, "error_message": null},
+    {"collector_name": "elb", "status": "ok", "api_calls_used": 3, "error_message": null}
+  ],
+  "resources": [
+    {
+      "id": "res-ec2-1",
+      "region": "us-east-1",
+      "resource_type": "ec2_instance",
+      "native_id": "i-0demo000000000001",
+      "arn": "arn:aws:ec2:us-east-1:123456789012:instance/i-0demo000000000001",
+      "name": "api-gateway-prod",
+      "state": "running",
+      "tags": {"Name": "api-gateway-prod", "owner": "platform", "environment": "prod", "cost_center": "eng-core"},
+      "native_payload": {"instance_type": "t3.large", "vpc_id": "vpc-demo-1", "subnet_id": "subnet-demo-1a", "attached_ebs_volume_ids": ["vol-0demo000000000001"]},
+      "source": "ec2:DescribeInstances"
+    },
+    {
+      "id": "res-ec2-2",
+      "region": "us-east-1",
+      "resource_type": "ec2_instance",
+      "native_id": "i-0demo000000000002",
+      "arn": "arn:aws:ec2:us-east-1:123456789012:instance/i-0demo000000000002",
+      "name": "staging-worker-idle",
+      "state": "running",
+      "tags": {"Name": "staging-worker-idle", "environment": "staging"},
+      "native_payload": {"instance_type": "m5.large", "vpc_id": "vpc-demo-1", "subnet_id": "subnet-demo-1b", "attached_ebs_volume_ids": ["vol-0demo000000000002"]},
+      "source": "ec2:DescribeInstances"
+    },
+    {
+      "id": "res-ec2-3",
+      "region": "us-west-2",
+      "resource_type": "ec2_instance",
+      "native_id": "i-0demo000000000003",
+      "arn": "arn:aws:ec2:us-west-2:123456789012:instance/i-0demo000000000003",
+      "name": "dr-standby-node",
+      "state": "running",
+      "tags": {"Name": "dr-standby-node", "owner": "infra", "environment": "prod", "standby": "true"},
+      "native_payload": {"instance_type": "t3.medium", "vpc_id": "vpc-demo-2", "subnet_id": "subnet-demo-2a", "attached_ebs_volume_ids": []},
+      "source": "ec2:DescribeInstances"
+    },
+    {
+      "id": "res-ebs-1",
+      "region": "us-east-1",
+      "resource_type": "ebs_volume",
+      "native_id": "vol-0demo000000000001",
+      "arn": "arn:aws:ec2:us-east-1:123456789012:volume/vol-0demo000000000001",
+      "name": "api-root-vol",
+      "state": "in-use",
+      "tags": {"Name": "api-root-vol", "owner": "platform", "environment": "prod"},
+      "native_payload": {"size_gb": 50, "volume_type": "gp3", "attachments": [{"InstanceId": "i-0demo000000000001"}]},
+      "source": "ec2:DescribeVolumes"
+    },
+    {
+      "id": "res-ebs-2",
+      "region": "us-east-1",
+      "resource_type": "ebs_volume",
+      "native_id": "vol-0demo000000000002",
+      "arn": "arn:aws:ec2:us-east-1:123456789012:volume/vol-0demo000000000002",
+      "name": "staging-data-vol",
+      "state": "in-use",
+      "tags": {"Name": "staging-data-vol"},
+      "native_payload": {"size_gb": 100, "volume_type": "gp3", "attachments": [{"InstanceId": "i-0demo000000000002"}]},
+      "source": "ec2:DescribeVolumes"
+    },
+    {
+      "id": "res-ebs-3",
+      "region": "us-east-1",
+      "resource_type": "ebs_volume",
+      "native_id": "vol-0demo_unattached3",
+      "arn": "arn:aws:ec2:us-east-1:123456789012:volume/vol-0demo_unattached3",
+      "name": "legacy-migration-disk",
+      "state": "available",
+      "tags": {"Name": "legacy-migration-disk"},
+      "native_payload": {"size_gb": 250, "volume_type": "gp2", "create_time": "2026-08-15T00:00:00Z", "attachments": []},
+      "source": "ec2:DescribeVolumes"
+    },
+    {
+      "id": "res-snap-1",
+      "region": "us-east-1",
+      "resource_type": "ebs_snapshot",
+      "native_id": "snap-0demo_old0000001",
+      "arn": "arn:aws:ec2:us-east-1:123456789012:snapshot/snap-0demo_old0000001",
+      "name": "pre-release-2025",
+      "state": "completed",
+      "tags": {},
+      "native_payload": {"volume_id": "vol-0demo_unattached3", "volume_size_gb": 250, "start_time": "2026-03-01T00:00:00Z"},
+      "source": "ec2:DescribeSnapshots"
+    },
+    {
+      "id": "res-rds-1",
+      "region": "us-east-1",
+      "resource_type": "rds_instance",
+      "native_id": "demo-orders-pg",
+      "arn": "arn:aws:rds:us-east-1:123456789012:db:demo-orders-pg",
+      "name": "demo-orders-pg",
+      "state": "available",
+      "tags": {"owner": "data", "environment": "prod", "cost_center": "eng-data"},
+      "native_payload": {"db_instance_class": "db.r6g.large", "engine": "postgres", "multi_az": true, "allocated_storage_gb": 200},
+      "source": "rds:DescribeDBInstances"
+    },
+    {
+      "id": "res-s3-1",
+      "region": "us-east-1",
+      "resource_type": "s3_bucket",
+      "native_id": "acme-demo-artifacts",
+      "arn": "arn:aws:s3:::acme-demo-artifacts",
+      "name": "acme-demo-artifacts",
+      "state": "active",
+      "tags": {"owner": "platform", "environment": "prod"},
+      "native_payload": {"versioning_status": "Enabled", "metadata_only": true},
+      "source": "s3:ListAllMyBuckets"
+    },
+    {
+      "id": "res-s3-2",
+      "region": "us-west-2",
+      "resource_type": "s3_bucket",
+      "native_id": "acme-scratch-logs",
+      "arn": "arn:aws:s3:::acme-scratch-logs",
+      "name": "acme-scratch-logs",
+      "state": "active",
+      "tags": {},
+      "native_payload": {"versioning_status": "Disabled", "metadata_only": true},
+      "source": "s3:ListAllMyBuckets"
+    },
+    {
+      "id": "res-lb-1",
+      "region": "us-east-1",
+      "resource_type": "load_balancer",
+      "native_id": "demo-public-alb",
+      "arn": "arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/demo-public-alb/999",
+      "name": "demo-public-alb",
+      "state": "active",
+      "tags": {"owner": "platform", "environment": "prod"},
+      "native_payload": {"lb_type": "application", "scheme": "internet-facing", "vpc_id": "vpc-demo-1"},
+      "source": "elbv2:DescribeLoadBalancers"
+    },
+    {
+      "id": "res-tg-1",
+      "region": "us-east-1",
+      "resource_type": "target_group",
+      "native_id": "demo-api-tg",
+      "arn": "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/demo-api-tg/888",
+      "name": "demo-api-tg",
+      "state": "active",
+      "tags": {"environment": "prod"},
+      "native_payload": {"protocol": "HTTPS", "port": 443, "vpc_id": "vpc-demo-1"},
+      "source": "elbv2:DescribeTargetGroups"
+    }
+  ],
+  "relationships": [
+    {"source": "res-ec2-1", "target": "res-ebs-1", "edge_type": "attached_volume", "source_api": "ec2:DescribeInstances", "region": "us-east-1"},
+    {"source": "res-ec2-2", "target": "res-ebs-2", "edge_type": "attached_volume", "source_api": "ec2:DescribeInstances", "region": "us-east-1"},
+    {"source": "res-lb-1", "target": "res-tg-1", "edge_type": "routes_to_target_group", "source_api": "elbv2:DescribeTargetGroups", "region": "us-east-1"}
+  ],
+  "metrics": [
+    {"resource_id": "res-ec2-1", "region": "us-east-1", "metric_name": "CPUUtilization", "stat_type": "p95", "value": 42.5, "unit": "Percent", "memory_available": false},
+    {"resource_id": "res-ec2-1", "region": "us-east-1", "metric_name": "NetworkIn", "stat_type": "Sum", "value": 124500000.0, "unit": "Bytes", "memory_available": false},
+    {"resource_id": "res-ec2-2", "region": "us-east-1", "metric_name": "CPUUtilization", "stat_type": "p95", "value": 1.4, "unit": "Percent", "memory_available": false},
+    {"resource_id": "res-ec2-2", "region": "us-east-1", "metric_name": "NetworkIn", "stat_type": "Sum", "value": 180000.0, "unit": "Bytes", "memory_available": false},
+    {"resource_id": "res-ec2-2", "region": "us-east-1", "metric_name": "NetworkOut", "stat_type": "Sum", "value": 95000.0, "unit": "Bytes", "memory_available": false},
+    {"resource_id": "res-ec2-3", "region": "us-west-2", "metric_name": "CPUUtilization", "stat_type": "p95", "value": 0.9, "unit": "Percent", "memory_available": false}
+  ],
+  "daily_costs_7d": [
+    {"day_offset": -7, "service": "Amazon Elastic Compute Cloud - Compute", "region": "us-east-1", "amount": 28.40, "tags": {"environment": "prod"}, "allocation_quality": "attributed"},
+    {"day_offset": -7, "service": "Amazon Relational Database Service", "region": "us-east-1", "amount": 19.20, "tags": {"environment": "prod"}, "allocation_quality": "attributed"},
+    {"day_offset": -7, "service": "AWS Support (Developer)", "region": "global", "amount": 4.50, "tags": {}, "allocation_quality": "unattributed"},
+    {"day_offset": -6, "service": "Amazon Elastic Compute Cloud - Compute", "region": "us-east-1", "amount": 29.10, "tags": {"environment": "prod"}, "allocation_quality": "attributed"},
+    {"day_offset": -6, "service": "Amazon Elastic Block Store", "region": "us-east-1", "amount": 6.80, "tags": {}, "allocation_quality": "attributed"},
+    {"day_offset": -5, "service": "Amazon Elastic Compute Cloud - Compute", "region": "us-east-1", "amount": 27.95, "tags": {"environment": "prod"}, "allocation_quality": "attributed"},
+    {"day_offset": -5, "service": "Amazon Simple Storage Service", "region": "us-west-2", "amount": 3.15, "tags": {}, "allocation_quality": "attributed"},
+    {"day_offset": -4, "service": "Amazon Elastic Compute Cloud - Compute", "region": "us-east-1", "amount": 30.05, "tags": {"environment": "prod"}, "allocation_quality": "attributed"},
+    {"day_offset": -4, "service": "Amazon Relational Database Service", "region": "us-east-1", "amount": 19.20, "tags": {"environment": "prod"}, "allocation_quality": "attributed"},
+    {"day_offset": -3, "service": "Amazon Elastic Compute Cloud - Compute", "region": "us-east-1", "amount": 28.80, "tags": {"environment": "prod"}, "allocation_quality": "attributed"},
+    {"day_offset": -3, "service": "Elastic Load Balancing", "region": "us-east-1", "amount": 4.10, "tags": {"environment": "prod"}, "allocation_quality": "attributed"},
+    {"day_offset": -2, "service": "Amazon Elastic Compute Cloud - Compute", "region": "us-east-1", "amount": 29.40, "tags": {"environment": "prod"}, "allocation_quality": "attributed"},
+    {"day_offset": -2, "service": "AWS Data Transfer", "region": "global", "amount": 5.25, "tags": {}, "allocation_quality": "unattributed"},
+    {"day_offset": -1, "service": "Amazon Elastic Compute Cloud - Compute", "region": "us-east-1", "amount": 28.90, "tags": {"environment": "prod"}, "allocation_quality": "attributed"},
+    {"day_offset": -1, "service": "Amazon Relational Database Service", "region": "us-east-1", "amount": 19.20, "tags": {"environment": "prod"}, "allocation_quality": "attributed"}
+  ]
+}

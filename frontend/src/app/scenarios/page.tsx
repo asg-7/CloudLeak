@@ -10,7 +10,7 @@ export default function ScenariosPage() {
   const [result, setResult] = useState<ScenarioResult | null>(null);
 
   useEffect(() => {
-    apiFetch<{ cloud_account_id: string }>("/api/demo/bootstrap", DEMO_TENANT, { method: "POST" }).then((b) =>
+    apiFetch<{ cloud_account_id: string }>("/api/demo/bootstrap?full=true", DEMO_TENANT, { method: "POST" }).then((b) =>
       setAccountId(b.cloud_account_id)
     );
   }, []);

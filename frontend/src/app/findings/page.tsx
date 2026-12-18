@@ -11,7 +11,7 @@ export default function FindingsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    apiFetch<{ cloud_account_id: string }>("/api/demo/bootstrap", DEMO_TENANT, { method: "POST" })
+    apiFetch<{ cloud_account_id: string }>("/api/demo/bootstrap?full=true", DEMO_TENANT, { method: "POST" })
       .then((b) => {
         setAccountId(b.cloud_account_id);
         return apiFetch<{ items: FindingSummary[] }>(`/api/accounts/${b.cloud_account_id}/findings`, DEMO_TENANT);

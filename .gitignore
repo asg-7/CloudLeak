@@ -25,6 +25,7 @@ frontend/tsconfig.tsbuildinfo
 
 # IDE / OS
 .DS_Store
+.vercel
 Thumbs.db
 .vscode/
 .idea/

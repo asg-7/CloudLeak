@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -33,7 +34,17 @@ def create_app(
     logging.basicConfig(level=logging.INFO)
     install_log_redaction()
 
-    app = FastAPI(title="CloudLeak API", version="0.1.0")
+    engine = make_engine(database_url)
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        if not str(engine.url).endswith(":memory:"):
+            from cloudleak.db.base import Base
+            from cloudleak.db import models  # noqa: F401
+            Base.metadata.create_all(bind=engine)
+        yield
+
+    app = FastAPI(title="CloudLeak API", version="0.1.0", lifespan=lifespan)
     app.add_middleware(RequestIDMiddleware)
     raw_origins = os.getenv("FRONTEND_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
     allow_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
@@ -46,7 +57,6 @@ def create_app(
         allow_headers=["*"],
     )
 
-    engine = make_engine(database_url)
     app.state.engine = engine
     app.state.session_factory = make_session_factory(database_url, engine=engine)
     app.state.aws_probe_backend = aws_probe_backend

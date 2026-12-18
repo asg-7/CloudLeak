@@ -27,7 +27,7 @@ export default function CostsPage() {
   };
 
   useEffect(() => {
-    apiFetch<{ cloud_account_id: string }>("/api/demo/bootstrap", DEMO_TENANT, { method: "POST" })
+    apiFetch<{ cloud_account_id: string }>("/api/demo/bootstrap?full=true", DEMO_TENANT, { method: "POST" })
       .then((b) => {
         setAccountId(b.cloud_account_id);
         return Promise.all([

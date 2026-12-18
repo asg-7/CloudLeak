@@ -7,7 +7,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from cloudleak.cli.seed_demo import _find_repo_root
-from cloudleak.db.base import Base
+from cloudleak.db.base import Base, normalize_database_url
 from cloudleak.main import create_app
 
 
@@ -37,7 +37,15 @@ def test_cors_allows_configured_frontend_origins(tmp_path: Path, monkeypatch) ->
     assert blocked.headers.get("access-control-allow-origin") is None
 
 
-def test_repo_root_resolves_fixtures_and_render_yaml_exists() -> None:
+def test_repo_root_resolves_fixtures_and_deployment_configs_exist() -> None:
     root = _find_repo_root()
     assert (root / "fixtures" / "demo" / "basic_demo.json").exists()
     assert (root / "render.yaml").exists()
+    assert (root / "vercel.json").exists()
+
+
+def test_normalize_database_url_selects_psycopg_v3() -> None:
+    assert normalize_database_url("postgres://u:p@host:5432/db") == "postgresql+psycopg://u:p@host:5432/db"
+    assert normalize_database_url("postgresql://u:p@host:5432/db") == "postgresql+psycopg://u:p@host:5432/db"
+    assert normalize_database_url("postgresql+psycopg://u:p@host:5432/db") == "postgresql+psycopg://u:p@host:5432/db"
+    assert normalize_database_url("sqlite+pysqlite:///:memory:") == "sqlite+pysqlite:///:memory:"

@@ -23,7 +23,7 @@ export default function SettingsPage() {
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    apiFetch<{ cloud_account_id: string }>("/api/demo/bootstrap", DEMO_TENANT, { method: "POST" })
+    apiFetch<{ cloud_account_id: string }>("/api/demo/bootstrap?full=true", DEMO_TENANT, { method: "POST" })
       .then(() => apiFetch<AlertPrefs>("/api/workspaces/demo/alerts", DEMO_TENANT))
       .then((p) => {
         setPrefs(p);

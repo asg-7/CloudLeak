@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from cloudleak.api.deps import get_db, get_request_id
 from cloudleak.cli.seed_demo import seed_demo_workspace
+from cloudleak.db.base import Base
 from cloudleak.db.models import CloudAccount
 
 router = APIRouter(prefix="/api/demo", tags=["demo"])
@@ -28,7 +29,8 @@ def bootstrap_demo_workspace(
     full: bool = False,
     db: Session = Depends(get_db),
 ) -> DemoBootstrapOut:
-    """Idempotently initialize the synthetic demo workspace without AWS calls."""
+    """Idempotently initialize schema and synthetic demo workspace without AWS calls."""
+    Base.metadata.create_all(bind=request.app.state.engine)
     seed_demo_workspace(db, workspace_id="demo", full=full)
     acct = db.query(CloudAccount).filter_by(workspace_id="demo").first()
     return DemoBootstrapOut(

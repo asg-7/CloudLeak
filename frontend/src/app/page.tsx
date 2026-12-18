@@ -24,7 +24,7 @@ export default function HomePage() {
   const loadDemo = async () => {
     try {
       setError(null);
-      const boot = await apiFetch<{ cloud_account_id: string }>("/api/demo/bootstrap", DEMO_TENANT, {
+      const boot = await apiFetch<{ cloud_account_id: string }>("/api/demo/bootstrap?full=true", DEMO_TENANT, {
         method: "POST",
       });
       setAccountId(boot.cloud_account_id);

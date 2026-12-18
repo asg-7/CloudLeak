@@ -12,7 +12,11 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    database_url: str = os.getenv("DATABASE_URL", "sqlite+pysqlite:///./cloudleak_dev.db")
+    database_url: str = (
+        os.getenv("DATABASE_URL")
+        or os.getenv("POSTGRES_URL")
+        or "sqlite+pysqlite:///./cloudleak_dev.db"
+    )
     fernet_key: str = os.getenv(
         "CLOUDLEAK_FERNET_KEY",
         "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",

@@ -241,3 +241,38 @@ def get_unsupported_services(
         unsupported_services=list(UNSUPPORTED_MVP_SERVICES),
         request_id=get_request_id(request),
     )
+
+
+@router.get("/{cloud_account_id}/metrics/sync")
+def get_sync_observability_metrics(
+    cloud_account_id: str,
+    request: Request,
+    ctx: TenantContext = Depends(get_tenant_context),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Return per-collector duration, API calls, and error count observability metrics."""
+    acct = get_scoped_or_none(db, CloudAccount, ctx, cloud_account_id)
+    if acct is None:
+        raise HTTPException(status_code=404, detail="Cloud account not found")
+    jobs = (
+        db.execute(scoped_select(SyncJob, ctx).where(SyncJob.cloud_account_id == acct.id))
+        .scalars()
+        .all()
+    )
+    by_col: dict[str, dict] = {}
+    for j in jobs:
+        entry = by_col.setdefault(
+            j.collector_name,
+            {"collector_name": j.collector_name, "runs": 0, "error_count": 0, "total_api_calls": 0, "total_duration_ms": 0.0},
+        )
+        entry["runs"] += 1
+        entry["total_api_calls"] += j.api_calls_used
+        if j.status in {"failed", "budget_exceeded", "partial"}:
+            entry["error_count"] += 1
+        if j.started_at and j.finished_at:
+            entry["total_duration_ms"] += max(0.0, (j.finished_at - j.started_at).total_seconds() * 1000.0)
+    return {
+        "cloud_account_id": acct.id,
+        "collectors": list(by_col.values()),
+        "request_id": get_request_id(request),
+    }

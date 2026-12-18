@@ -13,6 +13,8 @@ from cloudleak.api.routes_costs import router as costs_router
 from cloudleak.api.routes_demo import router as demo_router
 from cloudleak.api.routes_findings import router as findings_router
 from cloudleak.api.routes_graph import router as graph_router
+from cloudleak.api.routes_policies import router as policies_router
+from cloudleak.api.routes_reports import router as reports_router
 from cloudleak.api.routes_resources import router as resources_router
 from cloudleak.api.routes_scenarios import router as scenarios_router
 from cloudleak.api.routes_sync import router as sync_router
@@ -60,6 +62,8 @@ def create_app(
     app.include_router(scenarios_router)
     app.include_router(ai_router)
     app.include_router(graph_router)
+    app.include_router(reports_router)
+    app.include_router(policies_router)
     return app
 
 

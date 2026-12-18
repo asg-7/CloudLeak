@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from cloudleak.api.deps import get_aws_probe_backend, get_db, get_request_id, get_tenant_context
 from cloudleak.aws.sts_client import AwsProbeBackend
-from cloudleak.db.models import AuditEvent, CloudAccount, CloudConnection, ProviderPermission, Workspace
+from cloudleak.db.models import AuditEvent, CloudAccount, CloudConnection, ProviderPermission, UsageEvent, Workspace
 from cloudleak.db.tenant import TenantContext, get_scoped_or_none, scoped_select
 from cloudleak.security.crypto import decrypt_str, encrypt_json, encrypt_str
 from cloudleak.security.validation import (
@@ -240,6 +240,19 @@ def test_aws_connection(
             cloud_account_id=acct.id,
             details={"error": str(exc)},
         )
+        db.add(
+            UsageEvent(
+                id=str(uuid.uuid4()),
+                tenant_id=ctx.tenant_id,
+                workspace_id=ctx.workspace_id,
+                cloud_account_id=acct.id,
+                region="global",
+                event_name="connection_test_fail",
+                properties={"error": str(exc)},
+                collected_at=now,
+                source="cloudleak:api",
+            )
+        )
         db.commit()
         raise HTTPException(status_code=400, detail=f"Connection test failed: {exc}") from exc
 
@@ -294,6 +307,47 @@ def test_aws_connection(
         cloud_account_id=acct.id,
         details={"status": acct.status, "attempts": result.attempts},
     )
+    if any_missing:
+        db.add(
+            UsageEvent(
+                id=str(uuid.uuid4()),
+                tenant_id=ctx.tenant_id,
+                workspace_id=ctx.workspace_id,
+                cloud_account_id=acct.id,
+                region="global",
+                event_name="connection_test_fail",
+                properties={"reason": "missing_permissions"},
+                collected_at=now,
+                source="cloudleak:api",
+            )
+        )
+    else:
+        db.add_all(
+            [
+                UsageEvent(
+                    id=str(uuid.uuid4()),
+                    tenant_id=ctx.tenant_id,
+                    workspace_id=ctx.workspace_id,
+                    cloud_account_id=acct.id,
+                    region="global",
+                    event_name="connection_test_pass",
+                    properties={"provider": acct.provider},
+                    collected_at=now,
+                    source="cloudleak:api",
+                ),
+                UsageEvent(
+                    id=str(uuid.uuid4()),
+                    tenant_id=ctx.tenant_id,
+                    workspace_id=ctx.workspace_id,
+                    cloud_account_id=acct.id,
+                    region="global",
+                    event_name="account_connected",
+                    properties={"provider": acct.provider},
+                    collected_at=now,
+                    source="cloudleak:api",
+                ),
+            ]
+        )
     db.commit()
 
     return TestConnectionOut(

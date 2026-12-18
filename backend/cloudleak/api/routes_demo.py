@@ -23,9 +23,13 @@ class DemoBootstrapOut(BaseModel):
 
 
 @router.post("/bootstrap", response_model=DemoBootstrapOut)
-def bootstrap_demo_workspace(request: Request, db: Session = Depends(get_db)) -> DemoBootstrapOut:
+def bootstrap_demo_workspace(
+    request: Request,
+    full: bool = False,
+    db: Session = Depends(get_db),
+) -> DemoBootstrapOut:
     """Idempotently initialize the synthetic demo workspace without AWS calls."""
-    seed_demo_workspace(db, workspace_id="demo")
+    seed_demo_workspace(db, workspace_id="demo", full=full)
     acct = db.query(CloudAccount).filter_by(workspace_id="demo").first()
     return DemoBootstrapOut(
         tenant_id="demo",

@@ -1,0 +1,20 @@
+{
+  "Version": "2012-10-17",
+  "Metadata": {
+    "PolicyName": "CloudLeakReadOnlyMetrics",
+    "PolicyVersion": "1.0.0",
+    "Purpose": "Read-only CloudWatch metrics access for CPUUtilization, NetworkIn, NetworkOut, and optional CWAgent discovery."
+  },
+  "Statement": [
+    {
+      "Sid": "CloudLeakMetricsReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:GetMetricData",
+        "cloudwatch:GetMetricStatistics",
+        "cloudwatch:ListMetrics"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

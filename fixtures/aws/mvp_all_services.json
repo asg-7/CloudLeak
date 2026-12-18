@@ -1,0 +1,146 @@
+{
+  "ec2:DescribeInstances": {
+    "us-east-1": {
+      "Reservations": [
+        {
+          "Instances": [
+            {
+              "InstanceId": "i-0abc1111111111111",
+              "InstanceType": "t3.medium",
+              "LaunchTime": "2026-10-01T12:00:00Z",
+              "State": {"Name": "running"},
+              "VpcId": "vpc-111111",
+              "SubnetId": "subnet-111111",
+              "Tags": [{"Key": "Name", "Value": "api-1"}],
+              "BlockDeviceMappings": [{"DeviceName": "/dev/xvda", "Ebs": {"VolumeId": "vol-0abc1111111111111"}}]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ec2:DescribeVolumes": {
+    "us-east-1": {
+      "Volumes": [
+        {
+          "VolumeId": "vol-0abc1111111111111",
+          "Size": 50,
+          "VolumeType": "gp3",
+          "State": "in-use",
+          "CreateTime": "2026-10-01T12:00:00Z",
+          "AvailabilityZone": "us-east-1a",
+          "Attachments": [{"InstanceId": "i-0abc1111111111111"}],
+          "Tags": []
+        }
+      ]
+    }
+  },
+  "ec2:DescribeSnapshots": {
+    "us-east-1": {
+      "Snapshots": [
+        {
+          "SnapshotId": "snap-0111",
+          "VolumeId": "vol-0abc1111111111111",
+          "VolumeSize": 50,
+          "State": "completed",
+          "StartTime": "2026-10-05T00:00:00Z",
+          "Tags": []
+        }
+      ]
+    }
+  },
+  "rds:DescribeDBInstances": {
+    "us-east-1": {
+      "DBInstances": [
+        {
+          "DBInstanceIdentifier": "prod-pg-1",
+          "DBInstanceArn": "arn:aws:rds:us-east-1:123456789012:db:prod-pg-1",
+          "DBInstanceClass": "db.t3.medium",
+          "Engine": "postgres",
+          "EngineVersion": "15.4",
+          "DBInstanceStatus": "available",
+          "MultiAZ": true,
+          "AllocatedStorage": 100,
+          "DBSubnetGroup": {"Subnets": [{"SubnetIdentifier": "subnet-111111"}]},
+          "VpcSecurityGroups": [{"VpcSecurityGroupId": "sg-111111"}],
+          "TagList": [{"Key": "owner", "Value": "data"}]
+        }
+      ]
+    }
+  },
+  "rds:DescribeDBClusters": {
+    "us-east-1": {
+      "DBClusters": []
+    }
+  },
+  "s3:ListAllMyBuckets": {
+    "us-east-1": {
+      "Buckets": [
+        {"Name": "cloudleak-logs-demo", "CreationDate": "2026-01-01T00:00:00Z"}
+      ]
+    }
+  },
+  "s3:GetBucketLocation": {
+    "us-east-1": {"LocationConstraint": "us-west-2"}
+  },
+  "s3:GetBucketTagging": {
+    "us-east-1": {"TagSet": [{"Key": "environment", "Value": "prod"}]}
+  },
+  "s3:GetBucketVersioning": {
+    "us-east-1": {"Status": "Enabled"}
+  },
+  "s3:GetPublicAccessBlock": {
+    "us-east-1": {
+      "PublicAccessBlockConfiguration": {
+        "BlockPublicAcls": true,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": true,
+        "RestrictPublicBuckets": true
+      }
+    }
+  },
+  "elbv2:DescribeLoadBalancers": {
+    "us-east-1": {
+      "LoadBalancers": [
+        {
+          "LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/api-alb/123",
+          "LoadBalancerName": "api-alb",
+          "Type": "application",
+          "Scheme": "internet-facing",
+          "VpcId": "vpc-111111",
+          "DNSName": "api-alb-123.us-east-1.elb.amazonaws.com",
+          "State": {"Code": "active"}
+        }
+      ]
+    }
+  },
+  "elbv2:DescribeTags": {
+    "us-east-1": {
+      "TagDescriptions": [
+        {
+          "ResourceArn": "arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/api-alb/123",
+          "Tags": [{"Key": "owner", "Value": "platform"}]
+        }
+      ]
+    }
+  },
+  "elbv2:DescribeTargetGroups": {
+    "us-east-1": {
+      "TargetGroups": [
+        {
+          "TargetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:123456789012:targetgroup/api-tg/456",
+          "TargetGroupName": "api-tg",
+          "Protocol": "HTTP",
+          "Port": 8080,
+          "VpcId": "vpc-111111",
+          "LoadBalancerArns": [
+            "arn:aws:elasticloadbalancing:us-east-1:123456789012:loadbalancer/app/api-alb/123"
+          ]
+        }
+      ]
+    }
+  },
+  "elb:DescribeLoadBalancers": {
+    "us-east-1": {"LoadBalancerDescriptions": []}
+  }
+}

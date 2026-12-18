@@ -1,0 +1,56 @@
+{
+  "scenarios": {
+    "success": {
+      "assumed_account_id": "123456789012",
+      "credentials": {
+        "AccessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "SecretAccessKey": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+        "SessionToken": "AQoDYXdzEJr...EXAMPLE_SESSION_TOKEN_12345"
+      },
+      "iam_get_role": {
+        "RoleName": "CloudLeakReadOnlyRole",
+        "Arn": "arn:aws:iam::123456789012:role/CloudLeakReadOnlyRole"
+      },
+      "permissions": [
+        {"collector_name": "inventory", "status": "OK", "missing_actions": []},
+        {"collector_name": "billing", "status": "OK", "missing_actions": []},
+        {"collector_name": "metrics", "status": "OK", "missing_actions": []}
+      ]
+    },
+    "missing_billing_permission": {
+      "assumed_account_id": "123456789012",
+      "credentials": {
+        "AccessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "SecretAccessKey": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+        "SessionToken": "AQoDYXdzEJr...EXAMPLE_SESSION_TOKEN_12345"
+      },
+      "permissions": [
+        {"collector_name": "inventory", "status": "OK", "missing_actions": []},
+        {"collector_name": "billing", "status": "MISSING", "missing_actions": ["ce:GetCostAndUsage"]},
+        {"collector_name": "metrics", "status": "OK", "missing_actions": []}
+      ]
+    },
+    "access_denied": {
+      "sts_error": "AccessDenied: User is not authorized to perform sts:AssumeRole on resource."
+    },
+    "expired_token": {
+      "sts_error": "ExpiredToken: The security token included in the request is expired."
+    },
+    "revoked_trust": {
+      "sts_error": "AccessDenied: Trust relationship removed or ExternalId rejected."
+    },
+    "throttled_then_success": {
+      "assumed_account_id": "123456789012",
+      "credentials": {
+        "AccessKeyId": "ASIAIOSFODNN7EXAMPLE",
+        "SecretAccessKey": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+        "SessionToken": "AQoDYXdzEJr...EXAMPLE_SESSION_TOKEN_12345"
+      },
+      "permissions": [
+        {"collector_name": "inventory", "status": "OK", "missing_actions": []},
+        {"collector_name": "billing", "status": "OK", "missing_actions": []},
+        {"collector_name": "metrics", "status": "OK", "missing_actions": []}
+      ]
+    }
+  }
+}

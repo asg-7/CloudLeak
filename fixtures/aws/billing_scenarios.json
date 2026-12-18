@@ -1,0 +1,40 @@
+{
+  "initial_import": {
+    "ResultsByTime": [
+      {
+        "TimePeriod": {"Start": "2026-11-01", "End": "2026-11-02"},
+        "Groups": [
+          {
+            "Keys": ["Amazon Elastic Compute Cloud - Compute", "us-east-1"],
+            "Meta": {"usage_type": "BoxUsage:t3.medium", "linked_account": "123456789012", "tags": {"environment": "prod"}},
+            "Metrics": {"UnblendedCost": {"Amount": "24.50", "Unit": "USD"}}
+          },
+          {
+            "Keys": ["AWS Support (Developer)", "global"],
+            "Meta": {"usage_type": "", "linked_account": "", "tags": {}},
+            "Metrics": {"UnblendedCost": {"Amount": "5.50", "Unit": "USD"}}
+          }
+        ]
+      }
+    ]
+  },
+  "late_correction": {
+    "ResultsByTime": [
+      {
+        "TimePeriod": {"Start": "2026-11-01", "End": "2026-11-02"},
+        "Groups": [
+          {
+            "Keys": ["Amazon Elastic Compute Cloud - Compute", "us-east-1"],
+            "Meta": {"usage_type": "BoxUsage:t3.medium", "linked_account": "123456789012", "tags": {"environment": "prod"}},
+            "Metrics": {"UnblendedCost": {"Amount": "26.00", "Unit": "USD"}}
+          },
+          {
+            "Keys": ["AWS Support (Developer)", "global"],
+            "Meta": {"usage_type": "", "linked_account": "", "tags": {}},
+            "Metrics": {"UnblendedCost": {"Amount": "5.50", "Unit": "USD"}}
+          }
+        ]
+      }
+    ]
+  }
+}

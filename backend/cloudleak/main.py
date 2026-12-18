@@ -1,0 +1,56 @@
+"""CloudLeak FastAPI Application Entrypoint."""
+
+from __future__ import annotations
+
+import logging
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from cloudleak.api.routes_accounts import router as accounts_router
+from cloudleak.api.routes_costs import router as costs_router
+from cloudleak.api.routes_demo import router as demo_router
+from cloudleak.api.routes_resources import router as resources_router
+from cloudleak.api.routes_sync import router as sync_router
+from cloudleak.db.base import make_engine, make_session_factory
+from cloudleak.middleware.redact import install_log_redaction
+from cloudleak.middleware.request_id import RequestIDMiddleware
+
+
+def create_app(
+    database_url: str | None = None,
+    aws_probe_backend=None,
+    collector_client_provider=None,
+) -> FastAPI:
+    """Create and configure the CloudLeak FastAPI app."""
+    logging.basicConfig(level=logging.INFO)
+    install_log_redaction()
+
+    app = FastAPI(title="CloudLeak API", version="0.1.0")
+    app.add_middleware(RequestIDMiddleware)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    engine = make_engine(database_url)
+    app.state.engine = engine
+    app.state.session_factory = make_session_factory(database_url, engine=engine)
+    app.state.aws_probe_backend = aws_probe_backend
+    app.state.collector_client_provider = collector_client_provider
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    app.include_router(accounts_router)
+    app.include_router(demo_router)
+    app.include_router(sync_router)
+    app.include_router(resources_router)
+    app.include_router(costs_router)
+    return app
+
+
+app = create_app()

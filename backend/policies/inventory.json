@@ -1,0 +1,35 @@
+{
+  "Version": "2012-10-17",
+  "Metadata": {
+    "PolicyName": "CloudLeakReadOnlyInventory",
+    "PolicyVersion": "1.0.0",
+    "Purpose": "Read-only infrastructure metadata discovery for EC2, EBS, RDS, S3 (metadata only), and Load Balancers."
+  },
+  "Statement": [
+    {
+      "Sid": "CloudLeakInventoryReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "ec2:DescribeInstances",
+        "ec2:DescribeVolumes",
+        "ec2:DescribeSnapshots",
+        "ec2:DescribeRegions",
+        "ec2:DescribeSubnets",
+        "ec2:DescribeSecurityGroups",
+        "rds:DescribeDBInstances",
+        "rds:DescribeDBClusters",
+        "s3:ListAllMyBuckets",
+        "s3:GetBucketLocation",
+        "s3:GetBucketTagging",
+        "s3:GetBucketVersioning",
+        "s3:GetPublicAccessBlock",
+        "elasticloadbalancing:DescribeLoadBalancers",
+        "elasticloadbalancing:DescribeTargetGroups",
+        "elasticloadbalancing:DescribeTags",
+        "sts:GetCallerIdentity",
+        "iam:GetRole"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

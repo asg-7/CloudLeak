@@ -1,0 +1,69 @@
+{
+  "ec2:DescribeInstances": {
+    "us-east-1": {
+      "Reservations": [
+        {
+          "Instances": [
+            {
+              "InstanceId": "i-0abc1111111111111",
+              "InstanceType": "t3.medium",
+              "LaunchTime": "2026-10-01T12:00:00Z",
+              "State": {"Name": "running"},
+              "VpcId": "vpc-111111",
+              "SubnetId": "subnet-111111",
+              "Tags": [
+                {"Key": "Name", "Value": "api-server-1"},
+                {"Key": "owner", "Value": "platform"},
+                {"Key": "environment", "Value": "prod"}
+              ],
+              "BlockDeviceMappings": [
+                {"DeviceName": "/dev/xvda", "Ebs": {"VolumeId": "vol-0abc1111111111111"}}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ec2:DescribeVolumes": {
+    "us-east-1": {
+      "Volumes": [
+        {
+          "VolumeId": "vol-0abc1111111111111",
+          "Size": 50,
+          "VolumeType": "gp3",
+          "State": "in-use",
+          "CreateTime": "2026-10-01T12:00:00Z",
+          "AvailabilityZone": "us-east-1a",
+          "Attachments": [{"InstanceId": "i-0abc1111111111111", "State": "attached"}],
+          "Tags": [{"Key": "Name", "Value": "api-root"}]
+        },
+        {
+          "VolumeId": "vol-0unattached222222",
+          "Size": 200,
+          "VolumeType": "gp3",
+          "State": "available",
+          "CreateTime": "2026-08-01T12:00:00Z",
+          "AvailabilityZone": "us-east-1a",
+          "Attachments": [],
+          "Tags": []
+        }
+      ]
+    }
+  },
+  "ec2:DescribeSnapshots": {
+    "us-east-1": {
+      "Snapshots": [
+        {
+          "SnapshotId": "snap-0old1111111111111",
+          "VolumeId": "vol-0abc1111111111111",
+          "VolumeSize": 50,
+          "State": "completed",
+          "StartTime": "2026-05-01T00:00:00Z",
+          "Description": "Pre-upgrade backup",
+          "Tags": []
+        }
+      ]
+    }
+  }
+}

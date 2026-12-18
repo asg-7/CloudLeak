@@ -1,0 +1,20 @@
+{
+  "Version": "2012-10-17",
+  "Metadata": {
+    "PolicyName": "CloudLeakReadOnlyBilling",
+    "PolicyVersion": "1.0.0",
+    "Purpose": "Read-only Cost Explorer and AWS Price List API access for cost breakdowns and pricing lookup."
+  },
+  "Statement": [
+    {
+      "Sid": "CloudLeakBillingReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "ce:GetCostAndUsage",
+        "ce:GetCostAndUsageWithResources",
+        "pricing:GetProducts"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

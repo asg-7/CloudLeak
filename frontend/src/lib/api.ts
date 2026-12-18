@@ -48,6 +48,26 @@ export interface SyncStatusResponse {
   request_id: string;
 }
 
+export interface AnomalyItem {
+  observed_amount: number;
+  expected_range_low: number;
+  expected_range_high: number;
+  deviation_pct: number;
+  period_start: string;
+  period_end: string;
+  service: string;
+  region: string;
+  data_completeness: string;
+  is_anomaly: boolean;
+}
+
+export interface AnomaliesResponse {
+  cloud_account_id: string;
+  anomaly_count: number;
+  items: AnomalyItem[];
+  request_id: string;
+}
+
 export interface ScenarioResult {
   id: string;
   cloud_account_id: string;
@@ -109,6 +129,26 @@ export interface FindingDetail extends FindingSummary {
     actor: string;
     collected_at: string;
   }>;
+  request_id: string;
+}
+
+export interface AnomalyItem {
+  observed_amount: number;
+  expected_range_low: number;
+  expected_range_high: number;
+  deviation_pct: number;
+  period_start: string;
+  period_end: string;
+  service: string;
+  region: string;
+  data_completeness: string;
+  is_anomaly: boolean;
+}
+
+export interface AnomaliesResponse {
+  cloud_account_id: string;
+  anomaly_count: number;
+  items: AnomalyItem[];
   request_id: string;
 }
 
@@ -160,6 +200,26 @@ export interface PaginatedResources {
   request_id: string;
 }
 
+export interface AnomalyItem {
+  observed_amount: number;
+  expected_range_low: number;
+  expected_range_high: number;
+  deviation_pct: number;
+  period_start: string;
+  period_end: string;
+  service: string;
+  region: string;
+  data_completeness: string;
+  is_anomaly: boolean;
+}
+
+export interface AnomaliesResponse {
+  cloud_account_id: string;
+  anomaly_count: number;
+  items: AnomalyItem[];
+  request_id: string;
+}
+
 export interface ScenarioResult {
   id: string;
   cloud_account_id: string;
@@ -221,6 +281,26 @@ export interface FindingDetail extends FindingSummary {
     actor: string;
     collected_at: string;
   }>;
+  request_id: string;
+}
+
+export interface AnomalyItem {
+  observed_amount: number;
+  expected_range_low: number;
+  expected_range_high: number;
+  deviation_pct: number;
+  period_start: string;
+  period_end: string;
+  service: string;
+  region: string;
+  data_completeness: string;
+  is_anomaly: boolean;
+}
+
+export interface AnomaliesResponse {
+  cloud_account_id: string;
+  anomaly_count: number;
+  items: AnomalyItem[];
   request_id: string;
 }
 
@@ -295,6 +375,26 @@ export interface CostsAggregate {
   request_id: string;
 }
 
+export interface AnomalyItem {
+  observed_amount: number;
+  expected_range_low: number;
+  expected_range_high: number;
+  deviation_pct: number;
+  period_start: string;
+  period_end: string;
+  service: string;
+  region: string;
+  data_completeness: string;
+  is_anomaly: boolean;
+}
+
+export interface AnomaliesResponse {
+  cloud_account_id: string;
+  anomaly_count: number;
+  items: AnomalyItem[];
+  request_id: string;
+}
+
 export interface ScenarioResult {
   id: string;
   cloud_account_id: string;
@@ -356,6 +456,26 @@ export interface FindingDetail extends FindingSummary {
     actor: string;
     collected_at: string;
   }>;
+  request_id: string;
+}
+
+export interface AnomalyItem {
+  observed_amount: number;
+  expected_range_low: number;
+  expected_range_high: number;
+  deviation_pct: number;
+  period_start: string;
+  period_end: string;
+  service: string;
+  region: string;
+  data_completeness: string;
+  is_anomaly: boolean;
+}
+
+export interface AnomaliesResponse {
+  cloud_account_id: string;
+  anomaly_count: number;
+  items: AnomalyItem[];
   request_id: string;
 }
 

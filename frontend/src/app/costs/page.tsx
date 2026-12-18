@@ -3,11 +3,12 @@
 import React, { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { CostDashboardView, type CostFilterValues } from "@/components/CostDashboardView";
-import { apiFetch, DEMO_TENANT, type CostsAggregate } from "@/lib/api";
+import { API_BASE, apiFetch, DEMO_TENANT, type AnomaliesResponse, type CostsAggregate } from "@/lib/api";
 
 export default function CostsPage() {
   const [accountId, setAccountId] = useState("demo-aws-1");
   const [costs, setCosts] = useState<CostsAggregate | null>(null);
+  const [anomalies, setAnomalies] = useState<AnomaliesResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const fetchCosts = async (aid: string, filters?: CostFilterValues) => {
@@ -29,10 +30,20 @@ export default function CostsPage() {
     apiFetch<{ cloud_account_id: string }>("/api/demo/bootstrap", DEMO_TENANT, { method: "POST" })
       .then((b) => {
         setAccountId(b.cloud_account_id);
-        return fetchCosts(b.cloud_account_id);
+        return Promise.all([
+          fetchCosts(b.cloud_account_id),
+          apiFetch<AnomaliesResponse>(`/api/accounts/${b.cloud_account_id}/anomalies`, DEMO_TENANT).then(setAnomalies),
+        ]);
       })
       .catch((e) => setError(e instanceof Error ? e.message : "Failed to load cost dashboard"));
   }, []);
+
+  const handleExport = (format: "csv" | "pdf", filters: CostFilterValues) => {
+    const params = new URLSearchParams({ format });
+    if (filters.region) params.set("region", filters.region);
+    if (filters.service) params.set("service", filters.service);
+    window.open(`${API_BASE}/api/accounts/${accountId}/exports/costs?${params.toString()}`, "_blank");
+  };
 
   return (
     <AppShell activeNav="costs" isDemo>
@@ -43,7 +54,14 @@ export default function CostsPage() {
         </p>
       </header>
       {error && <div className="panel">{error}</div>}
-      {costs && <CostDashboardView costs={costs} onApplyFilters={(f) => fetchCosts(accountId, f)} />}
+      {costs && (
+        <CostDashboardView
+          costs={costs}
+          anomalies={anomalies}
+          onApplyFilters={(f) => fetchCosts(accountId, f)}
+          onExport={handleExport}
+        />
+      )}
     </AppShell>
   );
 }

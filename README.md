@@ -1,29 +1,112 @@
 # CloudLeak
 
-Read-only AWS (and Azure-ready) cloud cost and infrastructure intelligence platform.
+**Read-only AWS (and Azure-ready) cloud cost and infrastructure intelligence platform.**
 
-CloudLeak helps engineering teams understand what is running in their cloud accounts, what it costs, which resources deserve investigation, and how proposed changes compare—without mutating infrastructure or storing long-lived credentials.
+CloudLeak brings together cloud resource inventory, billing attribution, utilization telemetry, deterministic waste-review candidates, statistical cost anomalies, focused relationship graphs, and transparent what-if simulations—without mutating customer infrastructure or storing long-lived cloud keys.
 
-## Stack (Locked)
-- **Backend:** FastAPI (Python 3.11), SQLAlchemy 2.x, Alembic
-- **Database:** PostgreSQL 15 (Supabase-compatible, RLS-ready)
-- **Frontend:** Next.js 14 (App Router), TypeScript
-- **Orchestration:** `docker-compose.yml`
+---
+
+## Core Guarantees
+
+1. **Read-only by design:** Zero delete, stop, start, resize, modify, or IAM-mutation permissions or SDK calls.
+2. **Short-lived credentials & strict redaction:** AWS cross-account IAM Role + server-generated External ID + temporary STS `AssumeRole` credentials (and Azure `Reader` / `Cost Management Reader` Service Principal); secrets are encrypted at rest with Fernet and scrubbed from logs and responses.
+3. **Deterministic core:** Waste-review candidates and cost anomalies are driven by deterministic rules and statistical day-of-week baselines—never an LLM. Optional plain-language summaries (`AI_EXPLANATION_ENABLED=false` by default) are strictly contract-checked against invented numbers and forbidden verbs.
+4. **Honest attribution & wording:** Outputs use *"review candidate"* and *"estimated difference"*—never *"waste confirmed"*, *"safe to delete"*, or *"guaranteed savings"*. Unallocated spend, missing memory metrics (`memory_available=false`), and incomplete billing periods are surfaced explicitly.
+5. **Strict tenant isolation:** Every database table and query path enforces `tenant_id` (and `workspace_id`).
+
+---
+
+## Locked Tech Stack
+
+- **Backend:** FastAPI (Python 3.11), SQLAlchemy 2.x, Alembic, Pydantic v2
+- **Database:** PostgreSQL 15 (Supabase-compatible, RLS-ready); SQLite supported for fast local/CI test execution
+- **Frontend:** Next.js 14 (App Router), TypeScript, Vitest + React Testing Library
+- **Orchestration:** `docker-compose.yml` (`postgres`, `backend`, `frontend`)
+
+---
 
 ## Repository Layout
-- `/backend` — FastAPI application, collectors, billing, rules, anomaly engine, pricing, simulator, tests
-- `/frontend` — Next.js 14 dashboard, onboarding wizard, demo explorer
-- `/docs` — PRD, `API_SPEC.md`, `DATA_MODEL.md`, `DECISIONS.md`, `SECURITY.md`, `PERF.md`, `RUNBOOK.md`, `DOD_CHECKLIST.md`
-- `/fixtures` — Synthetic AWS/Azure/demo/pricing fixtures (never real customer data)
-- `/migrations` — Alembic database migrations
 
-## Quick Start (Docker)
+| Path | Purpose |
+|---|---|
+| `backend/cloudleak/` | FastAPI app, API routes, AWS/Azure collectors, billing, rules, anomaly engine, pricing catalog, simulator, reports, retention, AI explainer |
+| `backend/policies/` | Three separated, versioned read-only AWS IAM policies (`inventory.json`, `billing.json`, `metrics.json`) |
+| `backend/tests/` | Sprint-by-sprint verification & security audit suite (`test_sprint0_foundation.py` .. `test_sprint19_azure_provider.py`) |
+| `frontend/src/` | Next.js 14 UI (Inventory, Resource Detail + Graph, Cost Dashboard + Anomalies, Findings Review, What-If Simulator, Onboarding Wizard, Settings) |
+| `migrations/` | Alembic schema migrations (`0001_initial_schema.py` covering all 22 tables) |
+| `fixtures/` | Synthetic AWS, Azure, Demo, and Pricing reference JSON fixtures (never real account data) |
+| `docs/` | `PRD.md`, `DECISIONS.md`, `SECURITY.md`, `API_SPEC.md`, `DATA_MODEL.md`, `PERF.md`, `RUNBOOK.md`, `PROVIDER_ABSTRACTION.md`, `BETA_ONBOARDING.md`, `BETA_REPORT.md`, `DOD_CHECKLIST.md` |
+
+---
+
+## Quick Start
+
+### 1. Run with Docker Compose
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
+- Backend API: `http://localhost:8000` (`/health`, `/docs`)
+- Frontend UI: `http://localhost:3000`
 
-## Quick Start (Local Python Tests)
-```bash
-backend/.venv/Scripts/python -m pytest backend/tests
+### 2. Run Locally Without Docker (Demo Mode)
+**Backend:**
+```powershell
+backend/.venv/Scripts/python -m pip install -r backend/requirements.txt
+$env:PYTHONPATH = "backend"
+# Optional: seed full 40+ resource synthetic demo workspace
+backend/.venv/Scripts/python -m cloudleak.cli.seed_demo --workspace demo --full
+backend/.venv/Scripts/python -m uvicorn cloudleak.main:app --reload --port 8000
 ```
+
+**Frontend:**
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+Open `http://localhost:3000` to explore the **Demo Workspace** with zero AWS credentials.
+
+### 3. CLI Read-Only AWS Role Probe
+```powershell
+$env:PYTHONPATH = "backend"
+backend/.venv/Scripts/python -m cloudleak.cli.probe `
+  --role-arn arn:aws:iam::123456789012:role/CloudLeakReadOnlyRole `
+  --external-id cl-ext-1234567890abcdef `
+  --fixture-file fixtures/aws/sts_scenarios.json `
+  --scenario success
+```
+*(Omit `--fixture-file` to probe a real AWS cross-account role via STS.)*
+
+---
+
+## Running Verification Suites
+
+### Backend (`pytest`)
+```powershell
+backend/.venv/Scripts/python -m pytest -v
+```
+Covers all 20 sprints (`S-0` to `S-19`): schema migrations, IAM policy zero-mutation audit, tenant isolation across all endpoints, credential/log redaction, collector idempotency & 3-miss deletion, S3 metadata-only guarantee, billing append-and-supersede reconciliation, 5 detection rules + review workflow, statistical anomaly detection, pricing catalog, what-if simulator, AI determinism guard, focused neighborhood graph, filtered CSV/PDF exports, opt-in alerts, retention policy, beta metrics, and Azure cross-provider contract parity.
+
+### Frontend (`vitest` & TypeScript)
+```powershell
+cd frontend
+npx tsc --noEmit
+npm test
+```
+
+---
+
+## Documentation Index
+
+- **Changelog:** [CHANGELOG.md](CHANGELOG.md)
+- **Product Requirements:** [docs/PRD.md](docs/PRD.md)
+- **Locked Decisions:** [docs/DECISIONS.md](docs/DECISIONS.md)
+- **Security & Threat Model:** [docs/SECURITY.md](docs/SECURITY.md)
+- **API Specification:** [docs/API_SPEC.md](docs/API_SPEC.md)
+- **Data Model (22 Tables):** [docs/DATA_MODEL.md](docs/DATA_MODEL.md)
+- **Performance Benchmarks:** [docs/PERF.md](docs/PERF.md)
+- **Operational Runbook:** [docs/RUNBOOK.md](docs/RUNBOOK.md)
+- **Provider Abstraction:** [docs/PROVIDER_ABSTRACTION.md](docs/PROVIDER_ABSTRACTION.md)
+- **Beta Onboarding & Status:** [docs/BETA_ONBOARDING.md](docs/BETA_ONBOARDING.md), [docs/BETA_REPORT.md](docs/BETA_REPORT.md)
+- **Definition of Done:** [docs/DOD_CHECKLIST.md](docs/DOD_CHECKLIST.md)

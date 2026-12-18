@@ -48,13 +48,17 @@ const sampleFinding: FindingDetail = {
 };
 
 describe("Sprint 8 Finding Detail & Review Controls", () => {
-  it("renders evidence window, caveats, and dispatches dismiss action with reason", () => {
+  it("renders evidence window, caveats, optional explain button, and dispatches dismiss action with reason", () => {
     const onReview = vi.fn();
-    render(<FindingDetailView finding={sampleFinding} onReviewAction={onReview} />);
+    const onExplain = vi.fn();
+    render(<FindingDetailView finding={sampleFinding} onReviewAction={onReview} onExplain={onExplain} />);
 
     expect(screen.getByText("14d")).toBeInTheDocument();
     expect(screen.getByText("< 5.0%")).toBeInTheDocument();
     expect(screen.getByText(/Memory utilization unavailable/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Explain in plain language"));
+    expect(onExplain).toHaveBeenCalledTimes(1);
 
     fireEvent.change(screen.getByLabelText("Dismissal reason"), { target: { value: "scheduled_workload" } });
     fireEvent.click(screen.getByText("Dismiss"));

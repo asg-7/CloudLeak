@@ -4,7 +4,13 @@ import React, { useState } from "react";
 import Link from "next/link";
 import type { FindingSummary } from "@/lib/api";
 
-export function FindingsView({ findings }: { findings: FindingSummary[] }) {
+export function FindingsView({
+  findings,
+  onExport,
+}: {
+  findings: FindingSummary[];
+  onExport?: (format: "csv" | "pdf", filters: { rule_id: string; status: string }) => void;
+}) {
   const [statusFilter, setStatusFilter] = useState("");
   const [ruleFilter, setRuleFilter] = useState("");
 
@@ -51,6 +57,24 @@ export function FindingsView({ findings }: { findings: FindingSummary[] }) {
             <option value="dismissed">dismissed</option>
             <option value="reopened">reopened</option>
           </select>
+          {onExport && (
+            <>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => onExport("csv", { rule_id: ruleFilter, status: statusFilter })}
+              >
+                Export CSV
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => onExport("pdf", { rule_id: ruleFilter, status: statusFilter })}
+              >
+                Export PDF
+              </button>
+            </>
+          )}
         </div>
       </div>
 

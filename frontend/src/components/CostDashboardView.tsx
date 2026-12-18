@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import type { CostsAggregate } from "@/lib/api";
+import type { AnomaliesResponse, CostsAggregate } from "@/lib/api";
 
 export interface CostFilterValues {
   date_from: string;
@@ -14,10 +14,14 @@ export interface CostFilterValues {
 
 export function CostDashboardView({
   costs,
+  anomalies,
   onApplyFilters,
+  onExport,
 }: {
   costs: CostsAggregate;
+  anomalies?: AnomaliesResponse | null;
   onApplyFilters?: (filters: CostFilterValues) => void;
+  onExport?: (format: "csv" | "pdf", filters: CostFilterValues) => void;
 }) {
   const [filters, setFilters] = useState<CostFilterValues>({
     date_from: "",
@@ -83,8 +87,41 @@ export function CostDashboardView({
             value={filters.tag}
             onChange={(e) => updateFilter("tag", e.target.value)}
           />
+          {onExport && (
+            <div style={{ display: "flex", gap: 6, marginLeft: "auto" }}>
+              <button type="button" className="btn" onClick={() => onExport("csv", filters)}>
+                Export CSV
+              </button>
+              <button type="button" className="btn" onClick={() => onExport("pdf", filters)}>
+                Export PDF
+              </button>
+            </div>
+          )}
         </div>
       </section>
+
+      {anomalies && (
+        <section className="panel" aria-label="Cost anomalies">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+            <strong style={{ fontSize: "0.95rem" }}>Statistical Cost Anomalies</strong>
+            <span className={`badge ${anomalies.anomaly_count > 0 ? "badge-warn" : "badge-ok"}`}>
+              {anomalies.anomaly_count} {anomalies.anomaly_count === 1 ? "anomaly" : "anomalies"} detected
+            </span>
+          </div>
+          {anomalies.items.filter((a) => a.is_anomaly).length > 0 && (
+            <ul style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: "0.84rem" }}>
+              {anomalies.items
+                .filter((a) => a.is_anomaly)
+                .map((a, i) => (
+                  <li key={`${a.service}-${a.period_start}-${i}`} className="mono">
+                    {a.period_start} · {a.service} ({a.region}): observed {costs.currency} {a.observed_amount.toFixed(2)}{" "}
+                    vs expected {a.expected_range_low.toFixed(2)}–{a.expected_range_high.toFixed(2)} (+{a.deviation_pct}%)
+                  </li>
+                ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       <section
         style={{

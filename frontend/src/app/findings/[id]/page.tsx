@@ -8,6 +8,7 @@ import { apiFetch, DEMO_TENANT, type FindingDetail } from "@/lib/api";
 
 export default function FindingDetailPage({ params }: { params: { id: string } }) {
   const [finding, setFinding] = useState<FindingDetail | null>(null);
+  const [explanationText, setExplanationText] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -24,6 +25,16 @@ export default function FindingDetailPage({ params }: { params: { id: string } }
     setFinding(updated);
   };
 
+  const handleExplain = async () => {
+    if (!finding) return;
+    const res = await apiFetch<{ enabled: boolean; explanation: string | null; message: string }>(
+      "/api/ai/explain",
+      DEMO_TENANT,
+      { method: "POST", body: JSON.stringify({ payload: finding }) }
+    );
+    setExplanationText(res.explanation || res.message);
+  };
+
   return (
     <AppShell activeNav="findings" isDemo>
       <div style={{ marginBottom: 12 }}>
@@ -32,7 +43,14 @@ export default function FindingDetailPage({ params }: { params: { id: string } }
         </Link>
       </div>
       {error && <div className="panel">{error}</div>}
-      {finding && <FindingDetailView finding={finding} onReviewAction={handleReview} />}
+      {finding && (
+        <FindingDetailView
+          finding={finding}
+          onReviewAction={handleReview}
+          onExplain={handleExplain}
+          explanationText={explanationText}
+        />
+      )}
     </AppShell>
   );
 }

@@ -37,17 +37,47 @@ const sampleCosts: CostsAggregate = {
 };
 
 describe("Sprint 6 Cost Dashboard", () => {
-  it("renders total, unallocated callout, insufficient-history placeholder, and triggers single filter callback", () => {
+  it("renders total, unallocated callout, anomaly badge, insufficient-history placeholder, and triggers single filter/export callback", () => {
     const onFilter = vi.fn();
-    render(<CostDashboardView costs={sampleCosts} onApplyFilters={onFilter} />);
+    const onExport = vi.fn();
+    render(
+      <CostDashboardView
+        costs={sampleCosts}
+        anomalies={{
+          cloud_account_id: "demo-aws-1",
+          anomaly_count: 1,
+          request_id: "req-anom",
+          items: [
+            {
+              observed_amount: 140,
+              expected_range_low: 85,
+              expected_range_high: 125,
+              deviation_pct: 40,
+              period_start: "2026-12-15",
+              period_end: "2026-12-15",
+              service: "Amazon EC2",
+              region: "us-east-1",
+              data_completeness: "complete",
+              is_anomaly: true,
+            },
+          ],
+        }}
+        onApplyFilters={onFilter}
+        onExport={onExport}
+      />
+    );
 
     expect(screen.getByText(/USD 284\.30/)).toBeInTheDocument();
     expect(screen.getAllByText(/USD 9\.75/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Shared or service-level costs without allocation tags/i)).toBeInTheDocument();
     expect(screen.getByText("Insufficient history")).toBeInTheDocument();
+    expect(screen.getByText(/1 anomaly detected/i)).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Filter region"), { target: { value: "us-east-1" } });
     expect(onFilter).toHaveBeenCalledTimes(1);
     expect(onFilter).toHaveBeenCalledWith(expect.objectContaining({ region: "us-east-1" }));
+
+    fireEvent.click(screen.getByText("Export CSV"));
+    expect(onExport).toHaveBeenCalledWith("csv", expect.objectContaining({ region: "us-east-1" }));
   });
 });

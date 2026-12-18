@@ -6,9 +6,13 @@ import type { FindingDetail } from "@/lib/api";
 export function FindingDetailView({
   finding,
   onReviewAction,
+  onExplain,
+  explanationText,
 }: {
   finding: FindingDetail;
   onReviewAction?: (payload: { action: string; reason?: string; note: string }) => void;
+  onExplain?: () => void;
+  explanationText?: string | null;
 }) {
   const [note, setNote] = useState("");
   const [reason, setReason] = useState("intentional_standby");
@@ -38,6 +42,18 @@ export function FindingDetailView({
               : finding.cost_basis_note}
           </span>
         </div>
+        {onExplain && (
+          <div style={{ marginTop: 12 }}>
+            <button type="button" className="btn" onClick={onExplain}>
+              Explain in plain language
+            </button>
+            {explanationText && (
+              <p style={{ marginTop: 8, padding: 10, background: "var(--bg-subtle)", borderRadius: 6, fontSize: "0.88rem" }}>
+                {explanationText}
+              </p>
+            )}
+          </div>
+        )}
       </section>
 
       <section className="panel">

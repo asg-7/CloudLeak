@@ -7,6 +7,7 @@ All endpoints require workspace authorization (`X-Tenant-Id` / `X-Workspace-Id` 
 | Sprint | Method & Path | Summary | Status |
 |---|---|---|---|
 | S1 | `POST /api/cloud-accounts/aws/connect` | Start AWS cross-account connection workflow (generates `external_id`) | Implemented (S1) |
+| S19 | `POST /api/cloud-accounts/azure/connect` | Start read-only Azure Service Principal connection (Reader RBAC only) | Implemented (S19) |
 | S1 | `POST /api/cloud-accounts/{id}/test` | Assume role via STS, verify identity & per-collector read permissions | Implemented (S1) |
 | S1 | `GET /api/cloud-accounts` | List workspace cloud accounts (paginated) | Implemented (S1) |
 | S1 | `DELETE /api/cloud-accounts/{id}` | Disconnect account & return IAM revocation steps | Implemented (S1) |

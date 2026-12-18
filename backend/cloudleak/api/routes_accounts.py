@@ -14,7 +14,8 @@ from cloudleak.api.deps import get_aws_probe_backend, get_db, get_request_id, ge
 from cloudleak.aws.sts_client import AwsProbeBackend
 from cloudleak.db.models import AuditEvent, CloudAccount, CloudConnection, ProviderPermission, UsageEvent, Workspace
 from cloudleak.db.tenant import TenantContext, get_scoped_or_none, scoped_select
-from cloudleak.security.crypto import decrypt_str, encrypt_json, encrypt_str
+from cloudleak.providers.azure_provider import validate_azure_rbac_roles
+from cloudleak.security.crypto import decrypt_json, decrypt_str, encrypt_json, encrypt_str
 from cloudleak.security.validation import (
     generate_external_id,
     validate_aws_account_id,
@@ -193,6 +194,92 @@ def connect_aws_account(
     )
 
 
+class ConnectAzureRequest(BaseModel):
+    display_name: str = Field(..., min_length=1, max_length=120)
+    subscription_id: str = Field(..., min_length=10, max_length=64)
+    azure_tenant_id: str = Field(..., min_length=10, max_length=64)
+    client_id: str = Field(..., min_length=10, max_length=64)
+    client_secret: str = Field(..., min_length=8, max_length=256)
+    rbac_roles: list[str] = Field(default_factory=lambda: ["Reader", "Cost Management Reader"])
+
+
+@router.post("/azure/connect", response_model=CloudAccountOut, status_code=201)
+def connect_azure_account(
+    payload: ConnectAzureRequest,
+    request: Request,
+    ctx: TenantContext = Depends(get_tenant_context),
+    db: Session = Depends(get_db),
+) -> CloudAccountOut:
+    ws = get_scoped_or_none(db, Workspace, ctx, ctx.workspace_id)
+    if ws and ws.is_demo:
+        raise HTTPException(status_code=400, detail="Demo workspaces cannot connect to real Azure subscriptions.")
+
+    try:
+        validate_azure_rbac_roles(payload.rbac_roles)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    now = _utcnow()
+    acct = CloudAccount(
+        id=str(uuid.uuid4()),
+        tenant_id=ctx.tenant_id,
+        workspace_id=ctx.workspace_id,
+        provider="azure",
+        account_id=payload.subscription_id,
+        display_name=payload.display_name,
+        status="pending",
+        is_demo=False,
+        region="global",
+        collected_at=now,
+        source="cloudleak:azure_onboarding",
+    )
+    conn = CloudConnection(
+        id=str(uuid.uuid4()),
+        tenant_id=ctx.tenant_id,
+        workspace_id=ctx.workspace_id,
+        cloud_account_id=acct.id,
+        provider="azure",
+        role_arn_encrypted=encrypt_str(f"sp://{payload.azure_tenant_id}/{payload.client_id}"),
+        external_id=payload.azure_tenant_id,
+        metadata_encrypted=encrypt_json(
+            {
+                "auth_mode": "service_principal",
+                "azure_tenant_id": payload.azure_tenant_id,
+                "client_id": payload.client_id,
+                "client_secret": payload.client_secret,
+                "rbac_roles": payload.rbac_roles,
+            }
+        ),
+        region="global",
+        status="pending",
+        collected_at=now,
+        source="azure:ServicePrincipal",
+    )
+    db.add_all([acct, conn])
+    _record_audit(
+        db,
+        ctx,
+        "connection.created",
+        get_request_id(request),
+        cloud_account_id=acct.id,
+        details={"provider": "azure", "subscription_id": payload.subscription_id},
+    )
+    db.commit()
+    return CloudAccountOut(
+        id=acct.id,
+        workspace_id=acct.workspace_id,
+        provider=acct.provider,
+        account_id=acct.account_id,
+        display_name=acct.display_name,
+        status=acct.status,
+        is_demo=acct.is_demo,
+        external_id=None,  # Never return secrets or client_secret
+        region=acct.region,
+        collected_at=acct.collected_at,
+        source=acct.source,
+    )
+
+
 @router.post("/{cloud_account_id}/test", response_model=TestConnectionOut)
 def test_aws_connection(
     cloud_account_id: str,
@@ -226,6 +313,41 @@ def test_aws_connection(
 
     role_arn = decrypt_str(conn.role_arn_encrypted)
     now = _utcnow()
+    if acct.provider == "azure":
+        meta = decrypt_json(conn.metadata_encrypted)
+        roles = meta.get("rbac_roles", [])
+        try:
+            validate_azure_rbac_roles(roles)
+            perms = [
+                PermissionResultOut(collector_name="azure_inventory", status="OK", missing_actions=[]),
+                PermissionResultOut(
+                    collector_name="azure_billing",
+                    status="OK" if "Cost Management Reader" in roles else "MISSING",
+                    missing_actions=[] if "Cost Management Reader" in roles else ["Microsoft.CostManagement/query/read"],
+                ),
+            ]
+            any_missing = any(p.status != "OK" for p in perms)
+            acct.status = "failed" if any_missing else "connected"
+            conn.status = acct.status
+            conn.last_tested_at = now
+            _record_audit(db, ctx, "connection.used" if not any_missing else "connection.test_failed", get_request_id(request), cloud_account_id=acct.id, details={"provider": "azure"})
+            db.commit()
+            return TestConnectionOut(
+                cloud_account_id=acct.id,
+                status=acct.status,
+                assumed_account_id=acct.account_id,
+                permissions=perms,
+                unsupported_services=[],
+                error="Missing Azure Cost Management Reader role." if any_missing else None,
+                request_id=get_request_id(request),
+            )
+        except Exception as exc:
+            acct.status = "failed"
+            conn.status = "failed"
+            _record_audit(db, ctx, "connection.test_failed", get_request_id(request), cloud_account_id=acct.id, details={"error": str(exc)})
+            db.commit()
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
     try:
         result = probe_backend.assume_and_probe(role_arn=role_arn, external_id=conn.external_id)
     except Exception as exc:

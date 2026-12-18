@@ -99,6 +99,7 @@ class ResourceDetailOut(BaseModel):
 def list_account_resources(
     cloud_account_id: str,
     request: Request,
+    provider: Optional[str] = Query(None),
     resource_type: Optional[str] = Query(None),
     region: Optional[str] = Query(None),
     state: Optional[str] = Query(None),
@@ -117,6 +118,8 @@ def list_account_resources(
         .where(Resource.cloud_account_id == acct.id, Resource.is_deleted == False)  # noqa: E712
         .order_by(Resource.id.asc())
     )
+    if provider:
+        stmt = stmt.where(Resource.provider == provider)
     if resource_type:
         stmt = stmt.where(Resource.resource_type == resource_type)
     if region:

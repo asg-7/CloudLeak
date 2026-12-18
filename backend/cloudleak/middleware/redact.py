@@ -12,12 +12,12 @@ _PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\b(AKIA|ASIA)[A-Z0-9]{16}\b"), REDACTED),
     (
         re.compile(
-            r"(?i)(SecretAccessKey|aws_secret_access_key|SessionToken|X-Amz-Security-Token|Authorization)\s*[:=]\s*[\"']?([^\"'\s,;]+)[\"']?"
+            r"(?i)(SecretAccessKey|aws_secret_access_key|SessionToken|X-Amz-Security-Token|Authorization|client_secret|ClientSecret|access_token)\s*[:=]\s*[\"']?([^\"'\s,;]+)[\"']?"
         ),
         rf"\1={REDACTED}",
     ),
     (
-        re.compile(r"(?i)\"((?:SecretAccessKey|SessionToken|AccessKeyId|Authorization|X-Amz-Security-Token))\"\s*:\s*\"([^\"]+)\""),
+        re.compile(r"(?i)\"((?:SecretAccessKey|SessionToken|AccessKeyId|Authorization|X-Amz-Security-Token|client_secret|ClientSecret|access_token))\"\s*:\s*\"([^\"]+)\""),
         rf'"\1": "{REDACTED}"',
     ),
     (re.compile(r"(?i)(Bearer\s+)[A-Za-z0-9\-._~+/]+=*"), rf"\1{REDACTED}"),
@@ -33,6 +33,9 @@ _SECRET_KEYS = {
     "accesskeyid",
     "rolesessionname",
     "credentials",
+    "client_secret",
+    "clientsecret",
+    "access_token",
 }
 
 

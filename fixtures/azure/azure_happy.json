@@ -1,0 +1,86 @@
+{
+  "resources": [
+    {
+      "id": "/subscriptions/sub-1111/resourceGroups/rg-prod/providers/Microsoft.Compute/virtualMachines/vm-api-1",
+      "name": "vm-api-1",
+      "type": "Microsoft.Compute/virtualMachines",
+      "location": "eastus",
+      "provisioningState": "Succeeded",
+      "vmSize": "Standard_D2s_v5",
+      "resourceGroup": "rg-prod",
+      "tags": {"owner": "platform", "environment": "prod"}
+    },
+    {
+      "id": "/subscriptions/sub-1111/resourceGroups/rg-prod/providers/Microsoft.Compute/disks/disk-unattached-1",
+      "name": "disk-unattached-1",
+      "type": "Microsoft.Compute/disks",
+      "location": "eastus",
+      "provisioningState": "Succeeded",
+      "diskState": "Unattached",
+      "diskSizeGB": 128,
+      "sku": {"name": "Premium_LRS"},
+      "tags": {}
+    },
+    {
+      "id": "/subscriptions/sub-1111/resourceGroups/rg-prod/providers/Microsoft.Compute/snapshots/snap-az-1",
+      "name": "snap-az-1",
+      "type": "Microsoft.Compute/snapshots",
+      "location": "eastus",
+      "provisioningState": "Succeeded",
+      "tags": {}
+    },
+    {
+      "id": "/subscriptions/sub-1111/resourceGroups/rg-prod/providers/Microsoft.Sql/servers/sql1/databases/orders-db",
+      "name": "orders-db",
+      "type": "Microsoft.Sql/servers/databases",
+      "location": "eastus",
+      "provisioningState": "Succeeded",
+      "sku": {"name": "GP_Gen5", "tier": "GeneralPurpose"},
+      "tags": {"owner": "data"}
+    },
+    {
+      "id": "/subscriptions/sub-1111/resourceGroups/rg-prod/providers/Microsoft.Storage/storageAccounts/stcloudleakdemo",
+      "name": "stcloudleakdemo",
+      "type": "Microsoft.Storage/storageAccounts",
+      "location": "westus2",
+      "provisioningState": "Succeeded",
+      "kind": "StorageV2",
+      "accessTier": "Hot",
+      "metadata_only": true,
+      "tags": {"environment": "prod"}
+    },
+    {
+      "id": "/subscriptions/sub-1111/resourceGroups/rg-prod/providers/Microsoft.Network/applicationGateways/appgw-prod",
+      "name": "appgw-prod",
+      "type": "Microsoft.Network/applicationGateways",
+      "location": "eastus",
+      "provisioningState": "Succeeded",
+      "sku": {"name": "WAF_v2"},
+      "tags": {"owner": "platform"}
+    }
+  ],
+  "billing": {
+    "rows": [
+      {
+        "period_start": "2026-12-01",
+        "period_end": "2026-12-02",
+        "service_name": "Virtual Machines",
+        "resource_location": "eastus",
+        "meter_subcategory": "Ddsv5 Series",
+        "cost": 14.25,
+        "currency": "USD",
+        "tags": {"environment": "prod"}
+      }
+    ]
+  },
+  "pricing_entries": [
+    {
+      "sku": "Standard_D2s_v5",
+      "provider": "azure",
+      "region": "eastus",
+      "resource_class": "azure_vm",
+      "billing_period": "hourly",
+      "unit_price": 0.096
+    }
+  ]
+}

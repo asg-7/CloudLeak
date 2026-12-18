@@ -16,6 +16,7 @@ export interface OnboardingProps {
 }
 
 export function OnboardingWizard({ policies, onConnect, onTest, onDisconnect }: OnboardingProps) {
+  const [provider, setProvider] = useState<"aws" | "azure">("aws");
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [activeTab, setActiveTab] = useState<"inventory" | "billing" | "metrics">("inventory");
   const [displayName, setDisplayName] = useState("");
@@ -49,20 +50,44 @@ export function OnboardingWizard({ policies, onConnect, onTest, onDisconnect }: 
 
   return (
     <div className="panel" style={{ display: "grid", gap: 16 }}>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        {[1, 2, 3, 4].map((n) => (
-          <button
-            key={n}
-            type="button"
-            className={`btn ${step === n ? "btn-primary" : ""}`}
-            onClick={() => setStep(n as 1 | 2 | 3 | 4)}
-          >
-            Step {n}
-          </button>
-        ))}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {[1, 2, 3, 4].map((n) => (
+            <button
+              key={n}
+              type="button"
+              className={`btn ${step === n ? "btn-primary" : ""}`}
+              onClick={() => setStep(n as 1 | 2 | 3 | 4)}
+            >
+              Step {n}
+            </button>
+          ))}
+        </div>
+        <select
+          aria-label="Cloud provider"
+          className="select"
+          value={provider}
+          onChange={(e) => setProvider(e.target.value as "aws" | "azure")}
+        >
+          <option value="aws">AWS (Read-Only IAM Role)</option>
+          <option value="azure">Azure (Reader + Cost Management Reader)</option>
+        </select>
       </div>
 
-      {step === 1 && (
+      {step === 1 && provider === "azure" && (
+        <div>
+          <h2 style={{ margin: "0 0 8px", fontSize: "1.05rem" }}>1. Assign Read-Only Azure RBAC Roles</h2>
+          <p style={{ fontSize: "0.88rem", color: "var(--ink-secondary)" }}>
+            Create a Service Principal and assign only <strong>Reader</strong> and{" "}
+            <strong>Cost Management Reader</strong> on the target Subscription. Contributor and Owner roles are rejected.
+          </p>
+          <button type="button" className="btn btn-primary" onClick={() => setStep(2)}>
+            Continue to Subscription Setup
+          </button>
+        </div>
+      )}
+
+      {step === 1 && provider === "aws" && (
         <div>
           <h2 style={{ margin: "0 0 8px", fontSize: "1.05rem" }}>1. Attach Read-Only IAM Policies</h2>
           <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>

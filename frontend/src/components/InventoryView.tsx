@@ -19,6 +19,7 @@ export function InventoryView({
   onNextPage,
   onFilterChange,
 }: Props) {
+  const [providerFilter, setProviderFilter] = useState("");
   const [resourceType, setResourceType] = useState("");
   const [region, setRegion] = useState("");
   const [stateFilter, setStateFilter] = useState("");
@@ -26,6 +27,7 @@ export function InventoryView({
 
   const filtered = useMemo(() => {
     return resources.filter((r) => {
+      if (providerFilter && r.provider !== providerFilter) return false;
       if (resourceType && r.resource_type !== resourceType) return false;
       if (region && r.region !== region) return false;
       if (stateFilter && r.state !== stateFilter) return false;
@@ -40,8 +42,9 @@ export function InventoryView({
       }
       return true;
     });
-  }, [resources, resourceType, region, stateFilter, tagFilter]);
+  }, [resources, providerFilter, resourceType, region, stateFilter, tagFilter]);
 
+  const providers = Array.from(new Set(resources.map((r) => r.provider))).sort();
   const types = Array.from(new Set(resources.map((r) => r.resource_type))).sort();
   const regions = Array.from(new Set(resources.map((r) => r.region))).sort();
   const states = Array.from(new Set(resources.map((r) => r.state))).sort();
@@ -81,6 +84,20 @@ export function InventoryView({
         </div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <select
+            aria-label="Filter by provider"
+            className="select"
+            value={providerFilter}
+            onChange={(e) => setProviderFilter(e.target.value)}
+          >
+            <option value="">All providers</option>
+            {providers.map((p) => (
+              <option key={p} value={p}>
+                {p.toUpperCase()}
+              </option>
+            ))}
+          </select>
+
           <select
             aria-label="Filter by resource type"
             className="select"
@@ -150,6 +167,7 @@ export function InventoryView({
           <thead>
             <tr>
               <th>Name / Native ID</th>
+              <th>Provider</th>
               <th>Type</th>
               <th>Region</th>
               <th>State</th>
@@ -170,6 +188,9 @@ export function InventoryView({
                   <div className="mono" style={{ fontSize: "0.78rem", color: "var(--ink-secondary)" }}>
                     {r.native_id}
                   </div>
+                </td>
+                <td>
+                  <span className="badge badge-neutral mono">{r.provider.toUpperCase()}</span>
                 </td>
                 <td className="mono">{r.resource_type}</td>
                 <td className="mono">{r.region}</td>

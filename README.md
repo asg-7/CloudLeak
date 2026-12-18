@@ -67,6 +67,28 @@ npm run dev
 ```
 Open `http://localhost:3000` to explore the **Demo Workspace** with zero AWS credentials.
 
+---
+
+## Deployment (Render + Vercel + Supabase)
+
+CloudLeak separates the **Next.js frontend** (Vercel) from the **FastAPI Docker backend** (Render) and **PostgreSQL 15** (Supabase):
+
+1. **Database (Supabase):** Create a Postgres 15 database and copy the direct connection URI (`postgresql+psycopg://postgres:<password>@db.<project>.supabase.co:5432/postgres?sslmode=require`).
+2. **Generate a fresh Fernet key** (do not reuse `.env.example` in production):
+   ```bash
+   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+   ```
+3. **Backend (Render via [`render.yaml`](render.yaml)):**
+   - Connect `asg-7/CloudLeak` using Docker runtime (`dockerfilePath: ./backend/Dockerfile`, repo-root build context, health check `/health`).
+   - On startup, `backend/Dockerfile` automatically runs `alembic -c migrations/alembic.ini upgrade head`, seeds the synthetic `--full` demo workspace, and starts `uvicorn` on `$PORT`.
+   - Set env vars: `DATABASE_URL`, `CLOUDLEAK_FERNET_KEY`, `AI_EXPLANATION_ENABLED=false`, and `FRONTEND_ORIGINS` (updated in Step 5).
+4. **Frontend (Vercel):**
+   - Import `asg-7/CloudLeak` with **Root Directory** = `frontend`, **Framework** = `Next.js`.
+   - Set `NEXT_PUBLIC_API_URL=https://<your-render-service>.onrender.com` and deploy.
+5. **Close the CORS loop:** Set `FRONTEND_ORIGINS=https://<your-app>.vercel.app` on Render and redeploy.
+
+> **Caveats for public demo hosting:** Render free instances spin down after ~15 minutes of inactivity and Supabase free databases pause after 1 week of inactivity. Additionally, the MVP uses workspace header context (`X-Tenant-Id` / `X-Workspace-Id`) without user login—keep public deployments scoped to the synthetic demo workspace until authentication is added before connecting real cloud accounts.
+
 ### 3. CLI Read-Only AWS Role Probe
 ```powershell
 $env:PYTHONPATH = "backend"

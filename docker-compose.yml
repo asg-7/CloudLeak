@@ -17,11 +17,12 @@ services:
 
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
       DATABASE_URL: postgresql+psycopg://cloudleak:cloudleak@postgres:5432/cloudleak
       CLOUDLEAK_FERNET_KEY: ${CLOUDLEAK_FERNET_KEY:-MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=}
+      FRONTEND_ORIGINS: ${FRONTEND_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
       AI_EXPLANATION_ENABLED: ${AI_EXPLANATION_ENABLED:-false}
     ports:
       - "8000:8000"

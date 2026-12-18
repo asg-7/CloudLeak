@@ -12,6 +12,7 @@ from sqlalchemy import engine_from_config, pool
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
+sys.path.insert(0, str(ROOT))
 
 from cloudleak.db import models  # noqa: F401,E402
 from cloudleak.db.base import Base  # noqa: E402

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -34,10 +35,13 @@ def create_app(
 
     app = FastAPI(title="CloudLeak API", version="0.1.0")
     app.add_middleware(RequestIDMiddleware)
+    raw_origins = os.getenv("FRONTEND_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
+    allow_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+    allow_creds = "*" not in allow_origins
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
-        allow_credentials=True,
+        allow_origins=allow_origins,
+        allow_credentials=allow_creds,
         allow_methods=["*"],
         allow_headers=["*"],
     )

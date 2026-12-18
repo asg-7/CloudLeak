@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: cloudleak-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: CLOUDLEAK_FERNET_KEY
+        sync: false
+      - key: FRONTEND_ORIGINS
+        sync: false
+      - key: AI_EXPLANATION_ENABLED
+        value: "false"

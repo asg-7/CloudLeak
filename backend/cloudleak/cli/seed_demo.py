@@ -34,7 +34,15 @@ from cloudleak.rules.oversized_compute import OversizedComputeRule
 from cloudleak.rules.unattached_ebs import UnattachedEBSRule
 from cloudleak.rules.untagged_resource import UntaggedResourceRule
 
-ROOT = Path(__file__).resolve().parents[3]
+def _find_repo_root() -> Path:
+    here = Path(__file__).resolve()
+    for candidate in (here.parents[2], here.parents[3]):
+        if (candidate / "fixtures").exists():
+            return candidate
+    return here.parents[3]
+
+
+ROOT = _find_repo_root()
 BASIC_DEMO_FIXTURE = ROOT / "fixtures" / "demo" / "basic_demo.json"
 PRICING_FIXTURE = ROOT / "fixtures" / "pricing" / "aws_reference_v1.json"
 

@@ -4,6 +4,16 @@ Detailed sprint-by-sprint record of every implemented change across **S-0 throug
 
 ---
 
+## [Deployment Readiness] — Render, Vercel & Supabase Configuration
+- **What was done:**
+  - Replaced hardcoded localhost CORS origins in `backend/cloudleak/main.py` with env-driven `FRONTEND_ORIGINS` (`http://localhost:3000,http://127.0.0.1:3000` default).
+  - Updated `backend/Dockerfile` to use repo-root build context (copying `backend/`, `fixtures/`, and `migrations/`), run `alembic -c migrations/alembic.ini upgrade head` and `python -m cloudleak.cli.seed_demo --workspace demo --full` before `uvicorn` on `${PORT:-8000}`.
+  - Updated `docker-compose.yml` (`context: .`, `dockerfile: backend/Dockerfile`, `FRONTEND_ORIGINS`) and `migrations/env.py` + `seed_demo.py` (`_find_repo_root()`) so both local Docker Compose and `/app` container layouts resolve `fixtures/` and `migrations/` cleanly.
+  - Removed `|| true` from `RUN npm run build` in `frontend/Dockerfile` so broken Next.js builds fail fast.
+  - Added `render.yaml` blueprint at repo root and documented Render + Vercel + Supabase deployment steps and free-tier/auth caveats in `README.md` and `.env.example`.
+- **Where:** `backend/cloudleak/main.py`, `backend/cloudleak/cli/seed_demo.py`, `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml`, `migrations/env.py`, `render.yaml`, `.env.example`, `README.md`.
+- **Tests:** `backend/tests/test_deployment_config.py` (2 tests), `docker compose config --quiet`, and `npm run build` in `frontend/`.
+
 ## [S-19] — Azure Connector (FR-13) & Multi-Provider UI
 - **What was done:**
   - Added read-only Azure Service Principal connection endpoint enforcing `Reader` / `Cost Management Reader` RBAC roles and explicitly rejecting `Contributor`, `Owner`, and `User Access Administrator`.

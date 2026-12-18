@@ -16,9 +16,9 @@ All endpoints require workspace authorization (`X-Tenant-Id` / `X-Workspace-Id` 
 | S4 | `GET /api/accounts/{id}/resources` | Paginated inventory with type/region/tag/state filters | Implemented (S4) |
 | S4 | `GET /api/resources/{id}` | Resource detail with identity, tags, relations, metrics, cost provenance | Implemented (S4) |
 | S5 | `GET /api/accounts/{id}/costs` | Server-side cost aggregates, daily series, unallocated spend | Implemented (S5) |
-| S8 | `GET /api/accounts/{id}/findings` | Filterable list of findings (`rule_id`, `status`, `confidence`) | Planned (S8) |
-| S8 | `GET /api/findings/{id}` | Finding detail with evidence rows, caveats, status history | Planned (S8) |
-| S8 | `POST /api/findings/{id}/review` | Review workflow (`review`, `dismiss`, `assign`, `note`, `reopen`) | Planned (S8) |
+| S8 | `GET /api/accounts/{id}/findings` | Filterable list of findings (`rule_id`, `status`, `confidence`) | Implemented (S8) |
+| S8 | `GET /api/findings/{id}` | Finding detail with evidence rows, caveats, status history | Implemented (S8) |
+| S8 | `POST /api/findings/{id}/review` | Review workflow (`review`, `dismiss`, `assign`, `note`, `reopen`) | Implemented (S8) |
 | S11 | `POST /api/scenarios` | Create what-if cost scenario | Planned (S11) |
 | S11 | `GET /api/scenarios/{id}` | Retrieve scenario estimate & explicit assumptions | Planned (S11) |
 | S12 | `POST /api/ai/explain` | Optional deterministic-grounded explanation (gated by `AI_EXPLANATION_ENABLED`) | Planned (S12) |

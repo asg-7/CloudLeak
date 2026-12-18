@@ -48,6 +48,48 @@ export interface SyncStatusResponse {
   request_id: string;
 }
 
+export interface FindingSummary {
+  id: string;
+  cloud_account_id: string;
+  resource_id: string | null;
+  region: string;
+  rule_id: string;
+  rule_version: string;
+  title: string;
+  status: string;
+  confidence_category: string;
+  estimated_monthly_cost: number | null;
+  cost_basis_note: string;
+  explanation: string;
+  recommended_investigation: string;
+  caveats: string[];
+  assigned_to: string | null;
+  collected_at: string;
+  source: string;
+}
+
+export interface FindingDetail extends FindingSummary {
+  evidence: Array<{
+    metric_name: string;
+    window: string;
+    threshold: string;
+    observed_value: string;
+    sample_count: number;
+    source: string;
+    collected_at: string;
+  }>;
+  status_history: Array<{
+    id: string;
+    from_status: string | null;
+    to_status: string;
+    reason: string | null;
+    note: string;
+    actor: string;
+    collected_at: string;
+  }>;
+  request_id: string;
+}
+
 export interface ResourceSummary {
   id: string;
   cloud_account_id: string;
@@ -71,6 +113,48 @@ export interface PaginatedResources {
   total: number;
   limit: number;
   next_cursor: string | null;
+  request_id: string;
+}
+
+export interface FindingSummary {
+  id: string;
+  cloud_account_id: string;
+  resource_id: string | null;
+  region: string;
+  rule_id: string;
+  rule_version: string;
+  title: string;
+  status: string;
+  confidence_category: string;
+  estimated_monthly_cost: number | null;
+  cost_basis_note: string;
+  explanation: string;
+  recommended_investigation: string;
+  caveats: string[];
+  assigned_to: string | null;
+  collected_at: string;
+  source: string;
+}
+
+export interface FindingDetail extends FindingSummary {
+  evidence: Array<{
+    metric_name: string;
+    window: string;
+    threshold: string;
+    observed_value: string;
+    sample_count: number;
+    source: string;
+    collected_at: string;
+  }>;
+  status_history: Array<{
+    id: string;
+    from_status: string | null;
+    to_status: string;
+    reason: string | null;
+    note: string;
+    actor: string;
+    collected_at: string;
+  }>;
   request_id: string;
 }
 
@@ -98,4 +182,69 @@ export interface ResourceDetail extends ResourceSummary {
     note: string;
   };
   linked_finding_ids: string[];
+}
+
+export interface CostsAggregate {
+  cloud_account_id: string;
+  total: number;
+  unallocated_amount: number;
+  unallocated_explanation: string;
+  currency: string;
+  cost_basis: string;
+  billing_period: { start: string | null; end: string | null };
+  last_successful_billing_sync: string | null;
+  by_service: Array<{ key: string; amount: number }>;
+  by_region: Array<{ key: string; amount: number }>;
+  daily_series: Array<{ date: string; amount: number }>;
+  month_over_month: {
+    status: "available" | "insufficient_history";
+    current_30d_amount: number | null;
+    previous_30d_amount: number | null;
+    delta_amount: number | null;
+    delta_pct: number | null;
+    note: string;
+  };
+  request_id: string;
+}
+
+export interface FindingSummary {
+  id: string;
+  cloud_account_id: string;
+  resource_id: string | null;
+  region: string;
+  rule_id: string;
+  rule_version: string;
+  title: string;
+  status: string;
+  confidence_category: string;
+  estimated_monthly_cost: number | null;
+  cost_basis_note: string;
+  explanation: string;
+  recommended_investigation: string;
+  caveats: string[];
+  assigned_to: string | null;
+  collected_at: string;
+  source: string;
+}
+
+export interface FindingDetail extends FindingSummary {
+  evidence: Array<{
+    metric_name: string;
+    window: string;
+    threshold: string;
+    observed_value: string;
+    sample_count: number;
+    source: string;
+    collected_at: string;
+  }>;
+  status_history: Array<{
+    id: string;
+    from_status: string | null;
+    to_status: string;
+    reason: string | null;
+    note: string;
+    actor: string;
+    collected_at: string;
+  }>;
+  request_id: string;
 }

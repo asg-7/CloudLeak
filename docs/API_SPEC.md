@@ -19,10 +19,10 @@ All endpoints require workspace authorization (`X-Tenant-Id` / `X-Workspace-Id` 
 | S8 | `GET /api/accounts/{id}/findings` | Filterable list of findings (`rule_id`, `status`, `confidence`) | Implemented (S8) |
 | S8 | `GET /api/findings/{id}` | Finding detail with evidence rows, caveats, status history | Implemented (S8) |
 | S8 | `POST /api/findings/{id}/review` | Review workflow (`review`, `dismiss`, `assign`, `note`, `reopen`) | Implemented (S8) |
-| S11 | `POST /api/scenarios` | Create what-if cost scenario | Planned (S11) |
-| S11 | `GET /api/scenarios/{id}` | Retrieve scenario estimate & explicit assumptions | Planned (S11) |
-| S12 | `POST /api/ai/explain` | Optional deterministic-grounded explanation (gated by `AI_EXPLANATION_ENABLED`) | Planned (S12) |
-| S13 | `GET /api/resources/{id}/graph` | Focused neighborhood relationship graph (`depth`, `GRAPH_MAX_NODES`) | Planned (S13) |
+| S11 | `POST /api/scenarios` | Create what-if cost scenario | Implemented (S11) |
+| S11 | `GET /api/scenarios/{id}` | Retrieve scenario estimate & explicit assumptions | Implemented (S11) |
+| S12 | `POST /api/ai/explain` | Optional deterministic-grounded explanation (gated by `AI_EXPLANATION_ENABLED`) | Implemented (S12) |
+| S13 | `GET /api/resources/{id}/graph` | Focused neighborhood relationship graph (`depth`, `GRAPH_MAX_NODES`) | Implemented (S13) |
 | S14 | `GET/PUT /api/workspaces/{id}/alerts` | Opt-in alert preferences (`consent=false` default) | Planned (S14) |
 | S14 | `GET /api/accounts/{id}/exports/findings` | Filtered CSV/PDF findings export | Planned (S14) |
 | S14 | `GET /api/accounts/{id}/exports/costs` | Filtered CSV/PDF cost export | Planned (S14) |

@@ -19,7 +19,7 @@ This file records locked product, security, and technical decisions per PRD §16
 - **Rationale:** Small teams and indie developers rarely have CUR/S3 exports configured on day one; Cost Explorer provides immediate read-only access with explicit `cost_basis` (`UnblendedCost` / `AmortizedCost` / `BlendedCost`) and `allocation_quality` tracking.
 
 ### 2. Initial Inventory Services (MVP)
-- **Decision:** Support **EC2 instances**, **EBS volumes and snapshots**, **RDS instances and clusters**, **S3 buckets (metadata only)**, and **Load Balancers (ALB/NLB/CLB)**. ECS is deferred unless explicitly added later; unsupported services are returned explicitly by `GET /api/accounts/{id}/unsupported-services`.
+- **Decision:** Support **EC2 instances**, **EBS volumes and snapshots**, **RDS instances and clusters**, **S3 buckets (metadata only)**, and **Load Balancers (ALB/NLB/CLB)**. ECS is deferred unless explicitly added later; unsupported services are returned explicitly by `GET /api/accounts/{id}/unsupported-services`. Because ECS collection is deferred, ECS-to-cluster/LB graph edges are intentionally skipped and documented (S13).
 - **Resource Identity Rule:** Every normalized resource is uniquely keyed by `(provider, account_id, region, resource_type, native_id)`.
 
 ### 3. Minimum CloudWatch Metric Set

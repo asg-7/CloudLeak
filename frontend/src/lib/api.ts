@@ -48,6 +48,28 @@ export interface SyncStatusResponse {
   request_id: string;
 }
 
+export interface ScenarioResult {
+  id: string;
+  cloud_account_id: string;
+  resource_id: string | null;
+  region: string;
+  scenario_type: string;
+  estimate_status: string;
+  current_cost_estimate: number | null;
+  scenario_cost_estimate: number | null;
+  estimated_difference: number | null;
+  assumptions: {
+    operating_hours: number;
+    pricing_version: string;
+    pricing_source_timestamp: string | null;
+    excluded_costs: string[];
+    parameters: Record<string, unknown>;
+  };
+  limitations: string[];
+  collected_at: string;
+  request_id: string;
+}
+
 export interface FindingSummary {
   id: string;
   cloud_account_id: string;
@@ -87,6 +109,28 @@ export interface FindingDetail extends FindingSummary {
     actor: string;
     collected_at: string;
   }>;
+  request_id: string;
+}
+
+export interface ScenarioResult {
+  id: string;
+  cloud_account_id: string;
+  resource_id: string | null;
+  region: string;
+  scenario_type: string;
+  estimate_status: string;
+  current_cost_estimate: number | null;
+  scenario_cost_estimate: number | null;
+  estimated_difference: number | null;
+  assumptions: {
+    operating_hours: number;
+    pricing_version: string;
+    pricing_source_timestamp: string | null;
+    excluded_costs: string[];
+    parameters: Record<string, unknown>;
+  };
+  limitations: string[];
+  collected_at: string;
   request_id: string;
 }
 
@@ -116,6 +160,28 @@ export interface PaginatedResources {
   request_id: string;
 }
 
+export interface ScenarioResult {
+  id: string;
+  cloud_account_id: string;
+  resource_id: string | null;
+  region: string;
+  scenario_type: string;
+  estimate_status: string;
+  current_cost_estimate: number | null;
+  scenario_cost_estimate: number | null;
+  estimated_difference: number | null;
+  assumptions: {
+    operating_hours: number;
+    pricing_version: string;
+    pricing_source_timestamp: string | null;
+    excluded_costs: string[];
+    parameters: Record<string, unknown>;
+  };
+  limitations: string[];
+  collected_at: string;
+  request_id: string;
+}
+
 export interface FindingSummary {
   id: string;
   cloud_account_id: string;
@@ -155,6 +221,28 @@ export interface FindingDetail extends FindingSummary {
     actor: string;
     collected_at: string;
   }>;
+  request_id: string;
+}
+
+export interface ScenarioResult {
+  id: string;
+  cloud_account_id: string;
+  resource_id: string | null;
+  region: string;
+  scenario_type: string;
+  estimate_status: string;
+  current_cost_estimate: number | null;
+  scenario_cost_estimate: number | null;
+  estimated_difference: number | null;
+  assumptions: {
+    operating_hours: number;
+    pricing_version: string;
+    pricing_source_timestamp: string | null;
+    excluded_costs: string[];
+    parameters: Record<string, unknown>;
+  };
+  limitations: string[];
+  collected_at: string;
   request_id: string;
 }
 
@@ -207,6 +295,28 @@ export interface CostsAggregate {
   request_id: string;
 }
 
+export interface ScenarioResult {
+  id: string;
+  cloud_account_id: string;
+  resource_id: string | null;
+  region: string;
+  scenario_type: string;
+  estimate_status: string;
+  current_cost_estimate: number | null;
+  scenario_cost_estimate: number | null;
+  estimated_difference: number | null;
+  assumptions: {
+    operating_hours: number;
+    pricing_version: string;
+    pricing_source_timestamp: string | null;
+    excluded_costs: string[];
+    parameters: Record<string, unknown>;
+  };
+  limitations: string[];
+  collected_at: string;
+  request_id: string;
+}
+
 export interface FindingSummary {
   id: string;
   cloud_account_id: string;
@@ -246,5 +356,27 @@ export interface FindingDetail extends FindingSummary {
     actor: string;
     collected_at: string;
   }>;
+  request_id: string;
+}
+
+export interface ScenarioResult {
+  id: string;
+  cloud_account_id: string;
+  resource_id: string | null;
+  region: string;
+  scenario_type: string;
+  estimate_status: string;
+  current_cost_estimate: number | null;
+  scenario_cost_estimate: number | null;
+  estimated_difference: number | null;
+  assumptions: {
+    operating_hours: number;
+    pricing_version: string;
+    pricing_source_timestamp: string | null;
+    excluded_costs: string[];
+    parameters: Record<string, unknown>;
+  };
+  limitations: string[];
+  collected_at: string;
   request_id: string;
 }

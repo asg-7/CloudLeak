@@ -73,6 +73,60 @@ class RDSCollector(BaseCollector):
                     collected_at=collected_at,
                 )
             )
+            for sn_id in subnet_ids:
+                resources.append(
+                    CollectedResource(
+                        provider="aws",
+                        account_id=account_id,
+                        region=region,
+                        resource_type="vpc_subnet",
+                        native_id=sn_id,
+                        arn=f"arn:aws:ec2:{region}:{account_id}:subnet/{sn_id}",
+                        name=sn_id,
+                        state="active",
+                        tags={},
+                        native_payload={"subnet_id": sn_id},
+                        source="rds:DescribeDBInstances",
+                        collected_at=collected_at,
+                    )
+                )
+                relationships.append(
+                    CollectedRelationship(
+                        source_resource_key=("aws", account_id, region, "rds_instance", db_id),
+                        target_resource_key=("aws", account_id, region, "vpc_subnet", sn_id),
+                        edge_type="uses_subnet",
+                        source_api="rds:DescribeDBInstances",
+                        region=region,
+                        collected_at=collected_at,
+                    )
+                )
+            for sg_id in sg_ids:
+                resources.append(
+                    CollectedResource(
+                        provider="aws",
+                        account_id=account_id,
+                        region=region,
+                        resource_type="security_group",
+                        native_id=sg_id,
+                        arn=f"arn:aws:ec2:{region}:{account_id}:security-group/{sg_id}",
+                        name=sg_id,
+                        state="active",
+                        tags={},
+                        native_payload={"security_group_id": sg_id},
+                        source="rds:DescribeDBInstances",
+                        collected_at=collected_at,
+                    )
+                )
+                relationships.append(
+                    CollectedRelationship(
+                        source_resource_key=("aws", account_id, region, "rds_instance", db_id),
+                        target_resource_key=("aws", account_id, region, "security_group", sg_id),
+                        edge_type="uses_security_group",
+                        source_api="rds:DescribeDBInstances",
+                        region=region,
+                        collected_at=collected_at,
+                    )
+                )
 
         cluster_resp, a2 = self._call_with_retry(lambda: client.call("rds", "DescribeDBClusters", region))
         calls += a2

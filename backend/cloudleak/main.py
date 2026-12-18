@@ -7,10 +7,14 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from cloudleak.api.routes_accounts import router as accounts_router
+from cloudleak.api.routes_ai import router as ai_router
+from cloudleak.api.routes_anomalies import router as anomalies_router
 from cloudleak.api.routes_costs import router as costs_router
 from cloudleak.api.routes_demo import router as demo_router
 from cloudleak.api.routes_findings import router as findings_router
+from cloudleak.api.routes_graph import router as graph_router
 from cloudleak.api.routes_resources import router as resources_router
+from cloudleak.api.routes_scenarios import router as scenarios_router
 from cloudleak.api.routes_sync import router as sync_router
 from cloudleak.db.base import make_engine, make_session_factory
 from cloudleak.middleware.redact import install_log_redaction
@@ -51,7 +55,11 @@ def create_app(
     app.include_router(sync_router)
     app.include_router(resources_router)
     app.include_router(costs_router)
+    app.include_router(anomalies_router)
     app.include_router(findings_router)
+    app.include_router(scenarios_router)
+    app.include_router(ai_router)
+    app.include_router(graph_router)
     return app
 
 

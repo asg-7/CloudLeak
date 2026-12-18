@@ -1,0 +1,18 @@
+{
+  "version": "2026.12.01",
+  "source": "aws:PriceListAPI",
+  "source_timestamp": "2026-12-01T00:00:00Z",
+  "currency": "USD",
+  "entries": [
+    {"sku": "t3.small", "provider": "aws", "region": "us-east-1", "resource_class": "ec2:t3.small", "billing_period": "hourly", "unit_price": 0.0208},
+    {"sku": "t3.medium", "provider": "aws", "region": "us-east-1", "resource_class": "ec2:t3.medium", "billing_period": "hourly", "unit_price": 0.0416},
+    {"sku": "t3.large", "provider": "aws", "region": "us-east-1", "resource_class": "ec2:t3.large", "billing_period": "hourly", "unit_price": 0.0832},
+    {"sku": "m5.large", "provider": "aws", "region": "us-east-1", "resource_class": "ec2:m5.large", "billing_period": "hourly", "unit_price": 0.0960},
+    {"sku": "m5.xlarge", "provider": "aws", "region": "us-east-1", "resource_class": "ec2:m5.xlarge", "billing_period": "hourly", "unit_price": 0.1920},
+    {"sku": "t3.medium", "provider": "aws", "region": "us-west-2", "resource_class": "ec2:t3.medium", "billing_period": "hourly", "unit_price": 0.0416},
+    {"sku": "m5.large", "provider": "aws", "region": "eu-west-1", "resource_class": "ec2:m5.large", "billing_period": "hourly", "unit_price": 0.1070},
+    {"sku": "ebs:gp3", "provider": "aws", "region": "us-east-1", "resource_class": "ebs:gp3", "billing_period": "monthly", "unit_price": 0.0800},
+    {"sku": "ebs:gp2", "provider": "aws", "region": "us-east-1", "resource_class": "ebs:gp2", "billing_period": "monthly", "unit_price": 0.1000},
+    {"sku": "ebs:snapshot", "provider": "aws", "region": "us-east-1", "resource_class": "ebs:snapshot", "billing_period": "monthly", "unit_price": 0.0500}
+  ]
+}

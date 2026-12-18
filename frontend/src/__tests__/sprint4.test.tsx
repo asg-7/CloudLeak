@@ -18,7 +18,7 @@ const demoResources: ResourceSummary[] = demoFixture.resources.map((r) => ({
   arn: r.arn,
   name: r.name,
   state: r.state,
-  tags: r.tags,
+  tags: r.tags as Record<string, string>,
   first_observed_at: "2026-11-18T12:00:00Z",
   last_observed_at: "2026-12-18T12:00:00Z",
   collected_at: "2026-12-18T12:00:00Z",
